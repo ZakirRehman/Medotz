@@ -28,6 +28,11 @@ jobs:
       - name: Generate Drift database code
         run: dart run build_runner build --delete-conflicting-outputs
 
+      - name: Sync iOS CocoaPods sandbox
+        run: |
+          rm -rf ios/Pods ios/Podfile.lock ios/.symlinks
+          cd ios && pod install --repo-update && cd ..
+
       - name: Build unsigned iOS release bundle
         run: flutter build ios --release --no-codesign
 

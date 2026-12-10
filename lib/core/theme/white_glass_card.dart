@@ -185,7 +185,7 @@ class PureWhiteSheetContainer extends StatelessWidget {
                         ),
                       ),
                     ),
-                    child,
+                    Flexible(child: child),
                   ],
                 ),
               ),

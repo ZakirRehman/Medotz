@@ -68,6 +68,10 @@ class LocalBackupService {
               'pendingQuantity': t.pendingQuantity,
               'dosePerIntake': t.dosePerIntake,
               'lowStockThreshold': t.lowStockThreshold,
+              if (t.purposeSummary != null) 'purposeSummary': t.purposeSummary,
+              if (t.usageInstructions != null)
+                'usageInstructions': t.usageInstructions,
+              if (t.infoSource != null) 'infoSource': t.infoSource,
             },
           )
           .toList(),
@@ -220,6 +224,18 @@ class LocalBackupService {
       final int lowStockThreshold =
           ((entry['lowStockThreshold'] as num?)?.toInt() ?? 5)
               .clamp(0, 100000);
+      final String? purposeSummary =
+          (entry['purposeSummary'] as String?)?.trim().isNotEmpty == true
+              ? (entry['purposeSummary'] as String).trim()
+              : null;
+      final String? usageInstructions =
+          (entry['usageInstructions'] as String?)?.trim().isNotEmpty == true
+              ? (entry['usageInstructions'] as String).trim()
+              : null;
+      final String? infoSource =
+          (entry['infoSource'] as String?)?.trim().isNotEmpty == true
+              ? (entry['infoSource'] as String).trim()
+              : null;
 
       tabletIds.add(id);
       tabletCompanions.add(
@@ -231,6 +247,9 @@ class LocalBackupService {
           pendingQuantity: Value<int>(pendingQuantity),
           dosePerIntake: Value<int>(dosePerIntake),
           lowStockThreshold: Value<int>(lowStockThreshold),
+          purposeSummary: Value<String?>(purposeSummary),
+          usageInstructions: Value<String?>(usageInstructions),
+          infoSource: Value<String?>(infoSource),
         ),
       );
     }

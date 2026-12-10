@@ -39,10 +39,16 @@ extension DoseInventoryActions on AppDatabase {
     required int dosePerIntake,
     required int lowStockThreshold,
     required List<({int hour, int minute})> timeSlots,
+    String? purposeSummary,
+    String? usageInstructions,
+    String? infoSource,
   }) {
     final String cleanName = tabletName.trim();
     final String cleanNote =
         dosageNote.trim().isEmpty ? '1 tab' : dosageNote.trim();
+    final String? cleanPurpose = _cleanOptionalText(purposeSummary);
+    final String? cleanUsage = _cleanOptionalText(usageInstructions);
+    final String? cleanSource = _cleanOptionalText(infoSource);
 
     return transaction(() async {
       final int tabletId = await into(tablets).insert(
@@ -53,6 +59,9 @@ extension DoseInventoryActions on AppDatabase {
           pendingQuantity: Value(pendingQuantity.clamp(0, 100000)),
           dosePerIntake: Value(dosePerIntake.clamp(1, 1000)),
           lowStockThreshold: Value(lowStockThreshold.clamp(0, 100000)),
+          purposeSummary: Value(cleanPurpose),
+          usageInstructions: Value(cleanUsage),
+          infoSource: Value(cleanSource),
         ),
       );
 
@@ -79,6 +88,9 @@ extension DoseInventoryActions on AppDatabase {
     required int dosePerIntake,
     required int lowStockThreshold,
     required List<({int hour, int minute})> timeSlots,
+    String? purposeSummary,
+    String? usageInstructions,
+    String? infoSource,
   }) {
     final String cleanName = tabletName.trim();
     final String cleanNote =
@@ -92,6 +104,15 @@ extension DoseInventoryActions on AppDatabase {
           pendingQuantity: Value(pendingQuantity.clamp(0, 100000)),
           dosePerIntake: Value(dosePerIntake.clamp(1, 1000)),
           lowStockThreshold: Value(lowStockThreshold.clamp(0, 100000)),
+          purposeSummary: purposeSummary != null
+              ? Value(_cleanOptionalText(purposeSummary))
+              : const Value.absent(),
+          usageInstructions: usageInstructions != null
+              ? Value(_cleanOptionalText(usageInstructions))
+              : const Value.absent(),
+          infoSource: infoSource != null
+              ? Value(_cleanOptionalText(infoSource))
+              : const Value.absent(),
         ),
       );
 
@@ -137,6 +158,22 @@ extension DoseInventoryActions on AppDatabase {
         );
       }
     });
+  }
+
+  /// Updates cached medicine guidance fields on an existing tablet.
+  Future<void> updateTabletMedicineInfo({
+    required int tabletId,
+    required String? purposeSummary,
+    required String? usageInstructions,
+    required String? infoSource,
+  }) async {
+    await (update(tablets)..where((t) => t.id.equals(tabletId))).write(
+      TabletsCompanion(
+        purposeSummary: Value(_cleanOptionalText(purposeSummary)),
+        usageInstructions: Value(_cleanOptionalText(usageInstructions)),
+        infoSource: Value(_cleanOptionalText(infoSource)),
+      ),
+    );
   }
 
   /// Deletes a tablet and cascades to its schedules and intake logs.
@@ -285,5 +322,11 @@ extension DoseInventoryActions on AppDatabase {
         minute: schedule.minute,
       );
     }
+  }
+
+  static String? _cleanOptionalText(String? value) {
+    if (value == null) return null;
+    final String trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 }

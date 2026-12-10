@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:medots/core/database/app_database.dart';
 import 'package:medots/core/database/database_provider.dart';
 import 'package:medots/core/database/dose_inventory_extension.dart';
+import 'package:medots/core/medicine/medicine_info_service.dart';
 import 'package:medots/core/notifications/notification_service.dart';
 import 'package:medots/core/theme/app_colors.dart';
 import 'package:medots/core/theme/white_glass_card.dart';
+import 'package:medots/features/tablets/medicine_scanner_sheet.dart';
 import 'package:medots/features/tablets/tablet_schedule_row.dart';
 
 /// Pure-White frosted-glass sheet for adding or editing a tablet & its slots.
@@ -44,12 +46,17 @@ class AddEditTabletSheet extends ConsumerStatefulWidget {
 class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
   late final TextEditingController _nameController;
   late final TextEditingController _dosageController;
+  late final TextEditingController _purposeController;
+  late final TextEditingController _usageController;
   late int _pendingQuantity;
   late int _dosePerIntake;
   late int _lowStockThreshold;
   late List<({int hour, int minute})> _timeSlots;
+  String? _infoSource;
   bool _hasEditedSlots = false;
+  bool _isLookingUpInfo = false;
   bool _isSaving = false;
+  String? _lookupFeedback;
   String? _errorText;
 
   bool get _isEditing => widget.existingItem != null;
@@ -64,6 +71,13 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
     _dosageController = TextEditingController(
       text: existingTablet?.dosageNote ?? '',
     );
+    _purposeController = TextEditingController(
+      text: existingTablet?.purposeSummary ?? '',
+    );
+    _usageController = TextEditingController(
+      text: existingTablet?.usageInstructions ?? '',
+    );
+    _infoSource = existingTablet?.infoSource;
     _pendingQuantity = existingTablet?.pendingQuantity ?? 10;
     _dosePerIntake = existingTablet?.dosePerIntake ?? 1;
     _lowStockThreshold = existingTablet?.lowStockThreshold ?? 5;
@@ -97,7 +111,92 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
   void dispose() {
     _nameController.dispose();
     _dosageController.dispose();
+    _purposeController.dispose();
+    _usageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openScanner() async {
+    HapticFeedback.selectionClick();
+    final MedicineScanResult? result = await MedicineScannerSheet.show(context);
+    if (!mounted || result == null) return;
+
+    final MedicineInfoResult? info = result.info;
+    setState(() {
+      _errorText = null;
+      if (info != null) {
+        if (info.displayName.isNotEmpty) {
+          _nameController.text = info.displayName;
+        }
+        if (info.dosageNote != null && info.dosageNote!.isNotEmpty) {
+          _dosageController.text = info.dosageNote!;
+        }
+        if (info.purposeSummary.isNotEmpty) {
+          _purposeController.text = info.purposeSummary;
+        }
+        if (info.usageInstructions.isNotEmpty) {
+          _usageController.text = info.usageInstructions;
+        }
+        _infoSource = info.infoSource;
+        if (info.suggestedQuantity != null) {
+          _pendingQuantity = info.suggestedQuantity!;
+        }
+        if (info.suggestedTime != null) {
+          _hasEditedSlots = true;
+          _timeSlots = [info.suggestedTime!];
+        }
+        _lookupFeedback = info.fromCache
+            ? 'Loaded from offline cache (${info.infoSource}).'
+            : 'Auto-filled from ${info.infoSource}.';
+      } else {
+        final String raw = result.rawCode.trim();
+        if (raw.isNotEmpty && !RegExp(r'^[\d-]+$').hasMatch(raw)) {
+          _nameController.text = raw;
+        }
+        _lookupFeedback =
+            'Scanned "$raw" — no offline or OpenFDA match. Enter details below.';
+      }
+    });
+  }
+
+  Future<void> _autoFillByName() async {
+    final String query = _nameController.text.trim();
+    if (query.isEmpty) {
+      setState(() {
+        _errorText = 'Enter a tablet name first to auto-fill info.';
+      });
+      return;
+    }
+
+    HapticFeedback.selectionClick();
+    setState(() {
+      _isLookingUpInfo = true;
+      _errorText = null;
+      _lookupFeedback = null;
+    });
+
+    final MedicineInfoResult? info =
+        await ref.read(medicineInfoServiceProvider).fetchByName(query);
+
+    if (!mounted) return;
+    setState(() {
+      _isLookingUpInfo = false;
+      if (info == null) {
+        _lookupFeedback =
+            'Offline or no OpenFDA match found. You can fill notes manually.';
+        return;
+      }
+      if (info.purposeSummary.isNotEmpty) {
+        _purposeController.text = info.purposeSummary;
+      }
+      if (info.usageInstructions.isNotEmpty) {
+        _usageController.text = info.usageInstructions;
+      }
+      _infoSource = info.infoSource;
+      _lookupFeedback = info.fromCache
+          ? 'Loaded from offline cache (${info.infoSource}).'
+          : 'Auto-filled from ${info.infoSource}.';
+    });
   }
 
   Future<void> _pickAndAddTimeSlot() async {
@@ -226,6 +325,14 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
     final String dosageNote = _dosageController.text.trim().isEmpty
         ? '1 tab'
         : _dosageController.text.trim();
+    final String purposeSummary = _purposeController.text.trim();
+    final String usageInstructions = _usageController.text.trim();
+    final String resolvedSource = (_infoSource != null &&
+            _infoSource!.trim().isNotEmpty)
+        ? _infoSource!.trim()
+        : ((purposeSummary.isNotEmpty || usageInstructions.isNotEmpty)
+            ? 'Caregiver Note'
+            : '');
     final Parent? parent = await db.getParentById(widget.parentId);
     final String parentName = parent?.name ?? 'Parent';
 
@@ -244,6 +351,9 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
         dosePerIntake: _dosePerIntake,
         lowStockThreshold: _lowStockThreshold,
         timeSlots: _timeSlots,
+        purposeSummary: purposeSummary,
+        usageInstructions: usageInstructions,
+        infoSource: resolvedSource,
       );
       final List<DoseSchedule> currentSchedules =
           await db.getSchedulesForTablet(savedTabletId);
@@ -260,6 +370,9 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
         dosePerIntake: _dosePerIntake,
         lowStockThreshold: _lowStockThreshold,
         timeSlots: _timeSlots,
+        purposeSummary: purposeSummary,
+        usageInstructions: usageInstructions,
+        infoSource: resolvedSource,
       );
     }
 
@@ -321,29 +434,124 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              _isEditing ? 'Edit Tablet' : 'Add Tablet',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-                letterSpacing: -0.3,
-                color: AppColors.inkPrimary,
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _isEditing ? 'Edit Tablet' : 'Add Tablet',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      height: 1.25,
+                      letterSpacing: -0.3,
+                      color: AppColors.inkPrimary,
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _openScanner,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.violetTint,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppColors.violetBorder,
+                        width: 1.0,
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          CupertinoIcons.qrcode_viewfinder,
+                          size: 16,
+                          color: AppColors.electricViolet,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'Scan QR / Barcode',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.electricViolet,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             _LightFieldLabel('Tablet Name'),
             const SizedBox(height: 6),
-            TextField(
-              controller: _nameController,
-              textCapitalization: TextCapitalization.words,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
-                color: AppColors.inkPrimary,
-              ),
-              decoration: _porcelainInputDecoration('e.g., Metformin 500mg'),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _nameController,
+                    textCapitalization: TextCapitalization.words,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.inkPrimary,
+                    ),
+                    decoration: _porcelainInputDecoration('e.g., Metformin 500mg'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _isLookingUpInfo ? null : _autoFillByName,
+                  child: Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.violetTint,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.violetBorder,
+                        width: 1.0,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: _isLookingUpInfo
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.electricViolet,
+                            ),
+                          )
+                        : const Text(
+                            'Auto-Fill Info',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.electricViolet,
+                            ),
+                          ),
+                  ),
+                ),
+              ],
             ),
+            if (_lookupFeedback != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                _lookupFeedback!,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.inkSecondary,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             _LightFieldLabel('Dosage Note'),
             const SizedBox(height: 6),
@@ -356,6 +564,40 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
                 color: AppColors.inkPrimary,
               ),
               decoration: _porcelainInputDecoration('e.g., 1 tab after breakfast'),
+            ),
+            const SizedBox(height: 12),
+            _LightFieldLabel("Why It's Used"),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _purposeController,
+              maxLines: 2,
+              minLines: 1,
+              textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: AppColors.inkPrimary,
+              ),
+              decoration: _porcelainInputDecoration(
+                'Optional purpose (auto-filled or offline note)',
+              ),
+            ),
+            const SizedBox(height: 12),
+            _LightFieldLabel('When & How to Take'),
+            const SizedBox(height: 6),
+            TextField(
+              controller: _usageController,
+              maxLines: 2,
+              minLines: 1,
+              textCapitalization: TextCapitalization.sentences,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: AppColors.inkPrimary,
+              ),
+              decoration: _porcelainInputDecoration(
+                'Optional usage instructions',
+              ),
             ),
             const SizedBox(height: 14),
             Row(

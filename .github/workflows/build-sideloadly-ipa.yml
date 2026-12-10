@@ -1,46 +1,45 @@
-name: Build Sideloadly Unsigned iOS IPA
+name: Build Medotz Sideloadly IPA
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [ main, master ]
 
 jobs:
-  build-ios-ipa:
-    name: Build Medotz Unsigned IPA (macOS)
+  build-ipa:
     runs-on: macos-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Flutter (stable)
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Install Dart & Flutter dependencies
-        run: flutter pub get
-
-      - name: Generate Drift database code
-        run: dart run build_runner build --delete-conflicting-outputs
-
-      - name: Sync iOS CocoaPods sandbox
+      - name: Install dependencies & generate Drift code
         run: |
-          rm -rf ios/Pods ios/Podfile.lock ios/.symlinks
-          cd ios && pod install --repo-update && cd ..
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
 
-      - name: Build unsigned iOS release bundle
+      - name: Build AOT Release iOS bundle (unsigned)
         run: flutter build ios --release --no-codesign
 
-      - name: Package Sideloadly Payload IPA
+      - name: Verify AOT Release binary & package Medotz-Sideloadly.ipa
         run: |
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          if [ -f "$APP_PATH/Frameworks/App.framework/flutter_assets/kernel_blob.bin" ]; then
+            echo "ERROR: Debug kernel_blob.bin detected! Release AOT compilation failed."
+            exit 1
+          fi
+          rm -rf build/ios/ipa
           mkdir -p build/ios/ipa/Payload
-          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
-          rm -rf build/ios/ipa/Payload/Runner.app/PlugIns build/ios/ipa/Payload/Runner.app/Watch
+          cp -r "$APP_PATH" build/ios/ipa/Payload/
+          rm -rf build/ios/ipa/Payload/Runner.app/PlugIns \
+                 build/ios/ipa/Payload/Runner.app/Watch \
+                 build/ios/ipa/Payload/Runner.app/*.debug.dylib \
+                 build/ios/ipa/Payload/Runner.app/__preview.dylib
           cd build/ios/ipa && zip -r Medotz-Sideloadly.ipa Payload
 
       - name: Upload Medotz-Sideloadly.ipa artifact

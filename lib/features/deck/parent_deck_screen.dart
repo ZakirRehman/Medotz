@@ -16,6 +16,7 @@ import 'package:medots/features/live_surface/live_dose_controller.dart';
 import 'package:medots/features/restock/extra_dose_dialog.dart';
 import 'package:medots/features/restock/restock_sheet.dart';
 import 'package:medots/features/tablets/add_edit_tablet_sheet.dart';
+import 'package:medots/features/tablets/medicine_info_sheet.dart';
 import 'package:medots/features/tablets/tablet_schedule_row.dart';
 
 /// Currently selected calendar day driving the schedule view.
@@ -971,6 +972,10 @@ class _ParentScheduleCard extends ConsumerWidget {
                             key: ValueKey<int>(item.schedule.id),
                             item: item,
                             isQuickEditMode: isQuickEditMode,
+                            onTapDetails: () => MedicineInfoSheet.show(
+                              context,
+                              tablet: item.tablet,
+                            ),
                             onToggleGiven: () async {
                               final DoseToggleOutcome outcome = await ref
                                   .read(databaseProvider)

@@ -72,5 +72,7 @@
 		</array>
 		<key>UIStatusBarHidden</key>
 		<false/>
+		<key>NSCameraUsageDescription</key>
+		<string>Medotz uses the camera to scan medicine barcodes and QR codes to auto-fill tablet details.</string>
 	</dict>
 </plist>

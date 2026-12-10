@@ -26,6 +26,23 @@ class Tablets extends Table {
   IntColumn get pendingQuantity => integer().withDefault(const Constant(10))();
   IntColumn get dosePerIntake => integer().withDefault(const Constant(1))();
   IntColumn get lowStockThreshold => integer().withDefault(const Constant(5))();
+  TextColumn get purposeSummary => text().nullable()();
+  TextColumn get usageInstructions => text().nullable()();
+  TextColumn get infoSource => text().nullable()();
+}
+
+/// Offline-first SQLite cache for OpenFDA medicine lookups (schemaVersion 2).
+class MedicineCache extends Table {
+  TextColumn get cacheKey => text()();
+  TextColumn get genericName => text().withDefault(const Constant(''))();
+  TextColumn get brandName => text().withDefault(const Constant(''))();
+  TextColumn get purposeSummary => text().withDefault(const Constant(''))();
+  TextColumn get usageInstructions => text().withDefault(const Constant(''))();
+  TextColumn get infoSource => text().withDefault(const Constant('OpenFDA'))();
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {cacheKey};
 }
 
 /// Daily scheduled reminder slot for a tablet (ID doubles as OS alarm ID).
@@ -93,15 +110,28 @@ class DoseToggleOutcome {
   final StockTier stockTier;
 }
 
-@DriftDatabase(tables: [Parents, Tablets, DoseSchedules, DoseLogs])
+@DriftDatabase(
+  tables: [Parents, Tablets, DoseSchedules, DoseLogs, MedicineCache],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) async {
+          await m.createAll();
+        },
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.addColumn(tablets, tablets.purposeSummary);
+            await m.addColumn(tablets, tablets.usageInstructions);
+            await m.addColumn(tablets, tablets.infoSource);
+            await m.createTable(medicineCache);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

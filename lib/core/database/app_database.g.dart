@@ -400,6 +400,40 @@ class $TabletsTable extends Tablets with TableInfo<$TabletsTable, Tablet> {
     requiredDuringInsert: false,
     defaultValue: const Constant(5),
   );
+  static const VerificationMeta _purposeSummaryMeta = const VerificationMeta(
+    'purposeSummary',
+  );
+  @override
+  late final GeneratedColumn<String> purposeSummary = GeneratedColumn<String>(
+    'purpose_summary',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usageInstructionsMeta = const VerificationMeta(
+    'usageInstructions',
+  );
+  @override
+  late final GeneratedColumn<String> usageInstructions =
+      GeneratedColumn<String>(
+        'usage_instructions',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _infoSourceMeta = const VerificationMeta(
+    'infoSource',
+  );
+  @override
+  late final GeneratedColumn<String> infoSource = GeneratedColumn<String>(
+    'info_source',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -409,6 +443,9 @@ class $TabletsTable extends Tablets with TableInfo<$TabletsTable, Tablet> {
     pendingQuantity,
     dosePerIntake,
     lowStockThreshold,
+    purposeSummary,
+    usageInstructions,
+    infoSource,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -474,6 +511,30 @@ class $TabletsTable extends Tablets with TableInfo<$TabletsTable, Tablet> {
         ),
       );
     }
+    if (data.containsKey('purpose_summary')) {
+      context.handle(
+        _purposeSummaryMeta,
+        purposeSummary.isAcceptableOrUnknown(
+          data['purpose_summary']!,
+          _purposeSummaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('usage_instructions')) {
+      context.handle(
+        _usageInstructionsMeta,
+        usageInstructions.isAcceptableOrUnknown(
+          data['usage_instructions']!,
+          _usageInstructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('info_source')) {
+      context.handle(
+        _infoSourceMeta,
+        infoSource.isAcceptableOrUnknown(data['info_source']!, _infoSourceMeta),
+      );
+    }
     return context;
   }
 
@@ -511,6 +572,18 @@ class $TabletsTable extends Tablets with TableInfo<$TabletsTable, Tablet> {
         DriftSqlType.int,
         data['${effectivePrefix}low_stock_threshold'],
       )!,
+      purposeSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}purpose_summary'],
+      ),
+      usageInstructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}usage_instructions'],
+      ),
+      infoSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}info_source'],
+      ),
     );
   }
 
@@ -528,6 +601,9 @@ class Tablet extends DataClass implements Insertable<Tablet> {
   final int pendingQuantity;
   final int dosePerIntake;
   final int lowStockThreshold;
+  final String? purposeSummary;
+  final String? usageInstructions;
+  final String? infoSource;
   const Tablet({
     required this.id,
     required this.parentId,
@@ -536,6 +612,9 @@ class Tablet extends DataClass implements Insertable<Tablet> {
     required this.pendingQuantity,
     required this.dosePerIntake,
     required this.lowStockThreshold,
+    this.purposeSummary,
+    this.usageInstructions,
+    this.infoSource,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -547,6 +626,15 @@ class Tablet extends DataClass implements Insertable<Tablet> {
     map['pending_quantity'] = Variable<int>(pendingQuantity);
     map['dose_per_intake'] = Variable<int>(dosePerIntake);
     map['low_stock_threshold'] = Variable<int>(lowStockThreshold);
+    if (!nullToAbsent || purposeSummary != null) {
+      map['purpose_summary'] = Variable<String>(purposeSummary);
+    }
+    if (!nullToAbsent || usageInstructions != null) {
+      map['usage_instructions'] = Variable<String>(usageInstructions);
+    }
+    if (!nullToAbsent || infoSource != null) {
+      map['info_source'] = Variable<String>(infoSource);
+    }
     return map;
   }
 
@@ -559,6 +647,15 @@ class Tablet extends DataClass implements Insertable<Tablet> {
       pendingQuantity: Value(pendingQuantity),
       dosePerIntake: Value(dosePerIntake),
       lowStockThreshold: Value(lowStockThreshold),
+      purposeSummary: purposeSummary == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purposeSummary),
+      usageInstructions: usageInstructions == null && nullToAbsent
+          ? const Value.absent()
+          : Value(usageInstructions),
+      infoSource: infoSource == null && nullToAbsent
+          ? const Value.absent()
+          : Value(infoSource),
     );
   }
 
@@ -575,6 +672,11 @@ class Tablet extends DataClass implements Insertable<Tablet> {
       pendingQuantity: serializer.fromJson<int>(json['pendingQuantity']),
       dosePerIntake: serializer.fromJson<int>(json['dosePerIntake']),
       lowStockThreshold: serializer.fromJson<int>(json['lowStockThreshold']),
+      purposeSummary: serializer.fromJson<String?>(json['purposeSummary']),
+      usageInstructions: serializer.fromJson<String?>(
+        json['usageInstructions'],
+      ),
+      infoSource: serializer.fromJson<String?>(json['infoSource']),
     );
   }
   @override
@@ -588,6 +690,9 @@ class Tablet extends DataClass implements Insertable<Tablet> {
       'pendingQuantity': serializer.toJson<int>(pendingQuantity),
       'dosePerIntake': serializer.toJson<int>(dosePerIntake),
       'lowStockThreshold': serializer.toJson<int>(lowStockThreshold),
+      'purposeSummary': serializer.toJson<String?>(purposeSummary),
+      'usageInstructions': serializer.toJson<String?>(usageInstructions),
+      'infoSource': serializer.toJson<String?>(infoSource),
     };
   }
 
@@ -599,6 +704,9 @@ class Tablet extends DataClass implements Insertable<Tablet> {
     int? pendingQuantity,
     int? dosePerIntake,
     int? lowStockThreshold,
+    Value<String?> purposeSummary = const Value.absent(),
+    Value<String?> usageInstructions = const Value.absent(),
+    Value<String?> infoSource = const Value.absent(),
   }) => Tablet(
     id: id ?? this.id,
     parentId: parentId ?? this.parentId,
@@ -607,6 +715,13 @@ class Tablet extends DataClass implements Insertable<Tablet> {
     pendingQuantity: pendingQuantity ?? this.pendingQuantity,
     dosePerIntake: dosePerIntake ?? this.dosePerIntake,
     lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
+    purposeSummary: purposeSummary.present
+        ? purposeSummary.value
+        : this.purposeSummary,
+    usageInstructions: usageInstructions.present
+        ? usageInstructions.value
+        : this.usageInstructions,
+    infoSource: infoSource.present ? infoSource.value : this.infoSource,
   );
   Tablet copyWithCompanion(TabletsCompanion data) {
     return Tablet(
@@ -627,6 +742,15 @@ class Tablet extends DataClass implements Insertable<Tablet> {
       lowStockThreshold: data.lowStockThreshold.present
           ? data.lowStockThreshold.value
           : this.lowStockThreshold,
+      purposeSummary: data.purposeSummary.present
+          ? data.purposeSummary.value
+          : this.purposeSummary,
+      usageInstructions: data.usageInstructions.present
+          ? data.usageInstructions.value
+          : this.usageInstructions,
+      infoSource: data.infoSource.present
+          ? data.infoSource.value
+          : this.infoSource,
     );
   }
 
@@ -639,7 +763,10 @@ class Tablet extends DataClass implements Insertable<Tablet> {
           ..write('dosageNote: $dosageNote, ')
           ..write('pendingQuantity: $pendingQuantity, ')
           ..write('dosePerIntake: $dosePerIntake, ')
-          ..write('lowStockThreshold: $lowStockThreshold')
+          ..write('lowStockThreshold: $lowStockThreshold, ')
+          ..write('purposeSummary: $purposeSummary, ')
+          ..write('usageInstructions: $usageInstructions, ')
+          ..write('infoSource: $infoSource')
           ..write(')'))
         .toString();
   }
@@ -653,6 +780,9 @@ class Tablet extends DataClass implements Insertable<Tablet> {
     pendingQuantity,
     dosePerIntake,
     lowStockThreshold,
+    purposeSummary,
+    usageInstructions,
+    infoSource,
   );
   @override
   bool operator ==(Object other) =>
@@ -664,7 +794,10 @@ class Tablet extends DataClass implements Insertable<Tablet> {
           other.dosageNote == this.dosageNote &&
           other.pendingQuantity == this.pendingQuantity &&
           other.dosePerIntake == this.dosePerIntake &&
-          other.lowStockThreshold == this.lowStockThreshold);
+          other.lowStockThreshold == this.lowStockThreshold &&
+          other.purposeSummary == this.purposeSummary &&
+          other.usageInstructions == this.usageInstructions &&
+          other.infoSource == this.infoSource);
 }
 
 class TabletsCompanion extends UpdateCompanion<Tablet> {
@@ -675,6 +808,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
   final Value<int> pendingQuantity;
   final Value<int> dosePerIntake;
   final Value<int> lowStockThreshold;
+  final Value<String?> purposeSummary;
+  final Value<String?> usageInstructions;
+  final Value<String?> infoSource;
   const TabletsCompanion({
     this.id = const Value.absent(),
     this.parentId = const Value.absent(),
@@ -683,6 +819,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
     this.pendingQuantity = const Value.absent(),
     this.dosePerIntake = const Value.absent(),
     this.lowStockThreshold = const Value.absent(),
+    this.purposeSummary = const Value.absent(),
+    this.usageInstructions = const Value.absent(),
+    this.infoSource = const Value.absent(),
   });
   TabletsCompanion.insert({
     this.id = const Value.absent(),
@@ -692,6 +831,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
     this.pendingQuantity = const Value.absent(),
     this.dosePerIntake = const Value.absent(),
     this.lowStockThreshold = const Value.absent(),
+    this.purposeSummary = const Value.absent(),
+    this.usageInstructions = const Value.absent(),
+    this.infoSource = const Value.absent(),
   }) : parentId = Value(parentId),
        tabletName = Value(tabletName);
   static Insertable<Tablet> custom({
@@ -702,6 +844,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
     Expression<int>? pendingQuantity,
     Expression<int>? dosePerIntake,
     Expression<int>? lowStockThreshold,
+    Expression<String>? purposeSummary,
+    Expression<String>? usageInstructions,
+    Expression<String>? infoSource,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -711,6 +856,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
       if (pendingQuantity != null) 'pending_quantity': pendingQuantity,
       if (dosePerIntake != null) 'dose_per_intake': dosePerIntake,
       if (lowStockThreshold != null) 'low_stock_threshold': lowStockThreshold,
+      if (purposeSummary != null) 'purpose_summary': purposeSummary,
+      if (usageInstructions != null) 'usage_instructions': usageInstructions,
+      if (infoSource != null) 'info_source': infoSource,
     });
   }
 
@@ -722,6 +870,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
     Value<int>? pendingQuantity,
     Value<int>? dosePerIntake,
     Value<int>? lowStockThreshold,
+    Value<String?>? purposeSummary,
+    Value<String?>? usageInstructions,
+    Value<String?>? infoSource,
   }) {
     return TabletsCompanion(
       id: id ?? this.id,
@@ -731,6 +882,9 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
       pendingQuantity: pendingQuantity ?? this.pendingQuantity,
       dosePerIntake: dosePerIntake ?? this.dosePerIntake,
       lowStockThreshold: lowStockThreshold ?? this.lowStockThreshold,
+      purposeSummary: purposeSummary ?? this.purposeSummary,
+      usageInstructions: usageInstructions ?? this.usageInstructions,
+      infoSource: infoSource ?? this.infoSource,
     );
   }
 
@@ -758,6 +912,15 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
     if (lowStockThreshold.present) {
       map['low_stock_threshold'] = Variable<int>(lowStockThreshold.value);
     }
+    if (purposeSummary.present) {
+      map['purpose_summary'] = Variable<String>(purposeSummary.value);
+    }
+    if (usageInstructions.present) {
+      map['usage_instructions'] = Variable<String>(usageInstructions.value);
+    }
+    if (infoSource.present) {
+      map['info_source'] = Variable<String>(infoSource.value);
+    }
     return map;
   }
 
@@ -770,7 +933,10 @@ class TabletsCompanion extends UpdateCompanion<Tablet> {
           ..write('dosageNote: $dosageNote, ')
           ..write('pendingQuantity: $pendingQuantity, ')
           ..write('dosePerIntake: $dosePerIntake, ')
-          ..write('lowStockThreshold: $lowStockThreshold')
+          ..write('lowStockThreshold: $lowStockThreshold, ')
+          ..write('purposeSummary: $purposeSummary, ')
+          ..write('usageInstructions: $usageInstructions, ')
+          ..write('infoSource: $infoSource')
           ..write(')'))
         .toString();
   }
@@ -1430,6 +1596,484 @@ class DoseLogsCompanion extends UpdateCompanion<DoseLog> {
   }
 }
 
+class $MedicineCacheTable extends MedicineCache
+    with TableInfo<$MedicineCacheTable, MedicineCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $MedicineCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _cacheKeyMeta = const VerificationMeta(
+    'cacheKey',
+  );
+  @override
+  late final GeneratedColumn<String> cacheKey = GeneratedColumn<String>(
+    'cache_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _genericNameMeta = const VerificationMeta(
+    'genericName',
+  );
+  @override
+  late final GeneratedColumn<String> genericName = GeneratedColumn<String>(
+    'generic_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _brandNameMeta = const VerificationMeta(
+    'brandName',
+  );
+  @override
+  late final GeneratedColumn<String> brandName = GeneratedColumn<String>(
+    'brand_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _purposeSummaryMeta = const VerificationMeta(
+    'purposeSummary',
+  );
+  @override
+  late final GeneratedColumn<String> purposeSummary = GeneratedColumn<String>(
+    'purpose_summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _usageInstructionsMeta = const VerificationMeta(
+    'usageInstructions',
+  );
+  @override
+  late final GeneratedColumn<String> usageInstructions =
+      GeneratedColumn<String>(
+        'usage_instructions',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  static const VerificationMeta _infoSourceMeta = const VerificationMeta(
+    'infoSource',
+  );
+  @override
+  late final GeneratedColumn<String> infoSource = GeneratedColumn<String>(
+    'info_source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('OpenFDA'),
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    cacheKey,
+    genericName,
+    brandName,
+    purposeSummary,
+    usageInstructions,
+    infoSource,
+    cachedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'medicine_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MedicineCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('cache_key')) {
+      context.handle(
+        _cacheKeyMeta,
+        cacheKey.isAcceptableOrUnknown(data['cache_key']!, _cacheKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cacheKeyMeta);
+    }
+    if (data.containsKey('generic_name')) {
+      context.handle(
+        _genericNameMeta,
+        genericName.isAcceptableOrUnknown(
+          data['generic_name']!,
+          _genericNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('brand_name')) {
+      context.handle(
+        _brandNameMeta,
+        brandName.isAcceptableOrUnknown(data['brand_name']!, _brandNameMeta),
+      );
+    }
+    if (data.containsKey('purpose_summary')) {
+      context.handle(
+        _purposeSummaryMeta,
+        purposeSummary.isAcceptableOrUnknown(
+          data['purpose_summary']!,
+          _purposeSummaryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('usage_instructions')) {
+      context.handle(
+        _usageInstructionsMeta,
+        usageInstructions.isAcceptableOrUnknown(
+          data['usage_instructions']!,
+          _usageInstructionsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('info_source')) {
+      context.handle(
+        _infoSourceMeta,
+        infoSource.isAcceptableOrUnknown(data['info_source']!, _infoSourceMeta),
+      );
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cachedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {cacheKey};
+  @override
+  MedicineCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MedicineCacheData(
+      cacheKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cache_key'],
+      )!,
+      genericName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}generic_name'],
+      )!,
+      brandName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}brand_name'],
+      )!,
+      purposeSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}purpose_summary'],
+      )!,
+      usageInstructions: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}usage_instructions'],
+      )!,
+      infoSource: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}info_source'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+    );
+  }
+
+  @override
+  $MedicineCacheTable createAlias(String alias) {
+    return $MedicineCacheTable(attachedDatabase, alias);
+  }
+}
+
+class MedicineCacheData extends DataClass
+    implements Insertable<MedicineCacheData> {
+  final String cacheKey;
+  final String genericName;
+  final String brandName;
+  final String purposeSummary;
+  final String usageInstructions;
+  final String infoSource;
+  final DateTime cachedAt;
+  const MedicineCacheData({
+    required this.cacheKey,
+    required this.genericName,
+    required this.brandName,
+    required this.purposeSummary,
+    required this.usageInstructions,
+    required this.infoSource,
+    required this.cachedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['cache_key'] = Variable<String>(cacheKey);
+    map['generic_name'] = Variable<String>(genericName);
+    map['brand_name'] = Variable<String>(brandName);
+    map['purpose_summary'] = Variable<String>(purposeSummary);
+    map['usage_instructions'] = Variable<String>(usageInstructions);
+    map['info_source'] = Variable<String>(infoSource);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    return map;
+  }
+
+  MedicineCacheCompanion toCompanion(bool nullToAbsent) {
+    return MedicineCacheCompanion(
+      cacheKey: Value(cacheKey),
+      genericName: Value(genericName),
+      brandName: Value(brandName),
+      purposeSummary: Value(purposeSummary),
+      usageInstructions: Value(usageInstructions),
+      infoSource: Value(infoSource),
+      cachedAt: Value(cachedAt),
+    );
+  }
+
+  factory MedicineCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MedicineCacheData(
+      cacheKey: serializer.fromJson<String>(json['cacheKey']),
+      genericName: serializer.fromJson<String>(json['genericName']),
+      brandName: serializer.fromJson<String>(json['brandName']),
+      purposeSummary: serializer.fromJson<String>(json['purposeSummary']),
+      usageInstructions: serializer.fromJson<String>(json['usageInstructions']),
+      infoSource: serializer.fromJson<String>(json['infoSource']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'cacheKey': serializer.toJson<String>(cacheKey),
+      'genericName': serializer.toJson<String>(genericName),
+      'brandName': serializer.toJson<String>(brandName),
+      'purposeSummary': serializer.toJson<String>(purposeSummary),
+      'usageInstructions': serializer.toJson<String>(usageInstructions),
+      'infoSource': serializer.toJson<String>(infoSource),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+    };
+  }
+
+  MedicineCacheData copyWith({
+    String? cacheKey,
+    String? genericName,
+    String? brandName,
+    String? purposeSummary,
+    String? usageInstructions,
+    String? infoSource,
+    DateTime? cachedAt,
+  }) => MedicineCacheData(
+    cacheKey: cacheKey ?? this.cacheKey,
+    genericName: genericName ?? this.genericName,
+    brandName: brandName ?? this.brandName,
+    purposeSummary: purposeSummary ?? this.purposeSummary,
+    usageInstructions: usageInstructions ?? this.usageInstructions,
+    infoSource: infoSource ?? this.infoSource,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
+  MedicineCacheData copyWithCompanion(MedicineCacheCompanion data) {
+    return MedicineCacheData(
+      cacheKey: data.cacheKey.present ? data.cacheKey.value : this.cacheKey,
+      genericName: data.genericName.present
+          ? data.genericName.value
+          : this.genericName,
+      brandName: data.brandName.present ? data.brandName.value : this.brandName,
+      purposeSummary: data.purposeSummary.present
+          ? data.purposeSummary.value
+          : this.purposeSummary,
+      usageInstructions: data.usageInstructions.present
+          ? data.usageInstructions.value
+          : this.usageInstructions,
+      infoSource: data.infoSource.present
+          ? data.infoSource.value
+          : this.infoSource,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicineCacheData(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('genericName: $genericName, ')
+          ..write('brandName: $brandName, ')
+          ..write('purposeSummary: $purposeSummary, ')
+          ..write('usageInstructions: $usageInstructions, ')
+          ..write('infoSource: $infoSource, ')
+          ..write('cachedAt: $cachedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    cacheKey,
+    genericName,
+    brandName,
+    purposeSummary,
+    usageInstructions,
+    infoSource,
+    cachedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MedicineCacheData &&
+          other.cacheKey == this.cacheKey &&
+          other.genericName == this.genericName &&
+          other.brandName == this.brandName &&
+          other.purposeSummary == this.purposeSummary &&
+          other.usageInstructions == this.usageInstructions &&
+          other.infoSource == this.infoSource &&
+          other.cachedAt == this.cachedAt);
+}
+
+class MedicineCacheCompanion extends UpdateCompanion<MedicineCacheData> {
+  final Value<String> cacheKey;
+  final Value<String> genericName;
+  final Value<String> brandName;
+  final Value<String> purposeSummary;
+  final Value<String> usageInstructions;
+  final Value<String> infoSource;
+  final Value<DateTime> cachedAt;
+  final Value<int> rowid;
+  const MedicineCacheCompanion({
+    this.cacheKey = const Value.absent(),
+    this.genericName = const Value.absent(),
+    this.brandName = const Value.absent(),
+    this.purposeSummary = const Value.absent(),
+    this.usageInstructions = const Value.absent(),
+    this.infoSource = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  MedicineCacheCompanion.insert({
+    required String cacheKey,
+    this.genericName = const Value.absent(),
+    this.brandName = const Value.absent(),
+    this.purposeSummary = const Value.absent(),
+    this.usageInstructions = const Value.absent(),
+    this.infoSource = const Value.absent(),
+    required DateTime cachedAt,
+    this.rowid = const Value.absent(),
+  }) : cacheKey = Value(cacheKey),
+       cachedAt = Value(cachedAt);
+  static Insertable<MedicineCacheData> custom({
+    Expression<String>? cacheKey,
+    Expression<String>? genericName,
+    Expression<String>? brandName,
+    Expression<String>? purposeSummary,
+    Expression<String>? usageInstructions,
+    Expression<String>? infoSource,
+    Expression<DateTime>? cachedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (cacheKey != null) 'cache_key': cacheKey,
+      if (genericName != null) 'generic_name': genericName,
+      if (brandName != null) 'brand_name': brandName,
+      if (purposeSummary != null) 'purpose_summary': purposeSummary,
+      if (usageInstructions != null) 'usage_instructions': usageInstructions,
+      if (infoSource != null) 'info_source': infoSource,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  MedicineCacheCompanion copyWith({
+    Value<String>? cacheKey,
+    Value<String>? genericName,
+    Value<String>? brandName,
+    Value<String>? purposeSummary,
+    Value<String>? usageInstructions,
+    Value<String>? infoSource,
+    Value<DateTime>? cachedAt,
+    Value<int>? rowid,
+  }) {
+    return MedicineCacheCompanion(
+      cacheKey: cacheKey ?? this.cacheKey,
+      genericName: genericName ?? this.genericName,
+      brandName: brandName ?? this.brandName,
+      purposeSummary: purposeSummary ?? this.purposeSummary,
+      usageInstructions: usageInstructions ?? this.usageInstructions,
+      infoSource: infoSource ?? this.infoSource,
+      cachedAt: cachedAt ?? this.cachedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (cacheKey.present) {
+      map['cache_key'] = Variable<String>(cacheKey.value);
+    }
+    if (genericName.present) {
+      map['generic_name'] = Variable<String>(genericName.value);
+    }
+    if (brandName.present) {
+      map['brand_name'] = Variable<String>(brandName.value);
+    }
+    if (purposeSummary.present) {
+      map['purpose_summary'] = Variable<String>(purposeSummary.value);
+    }
+    if (usageInstructions.present) {
+      map['usage_instructions'] = Variable<String>(usageInstructions.value);
+    }
+    if (infoSource.present) {
+      map['info_source'] = Variable<String>(infoSource.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MedicineCacheCompanion(')
+          ..write('cacheKey: $cacheKey, ')
+          ..write('genericName: $genericName, ')
+          ..write('brandName: $brandName, ')
+          ..write('purposeSummary: $purposeSummary, ')
+          ..write('usageInstructions: $usageInstructions, ')
+          ..write('infoSource: $infoSource, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1437,6 +2081,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $TabletsTable tablets = $TabletsTable(this);
   late final $DoseSchedulesTable doseSchedules = $DoseSchedulesTable(this);
   late final $DoseLogsTable doseLogs = $DoseLogsTable(this);
+  late final $MedicineCacheTable medicineCache = $MedicineCacheTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1446,6 +2091,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     tablets,
     doseSchedules,
     doseLogs,
+    medicineCache,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1755,6 +2401,9 @@ typedef $$TabletsTableCreateCompanionBuilder = TabletsCompanion Function({
   Value<int> pendingQuantity,
   Value<int> dosePerIntake,
   Value<int> lowStockThreshold,
+  Value<String?> purposeSummary,
+  Value<String?> usageInstructions,
+  Value<String?> infoSource,
 });
 typedef $$TabletsTableUpdateCompanionBuilder = TabletsCompanion Function({
   Value<int> id,
@@ -1764,6 +2413,9 @@ typedef $$TabletsTableUpdateCompanionBuilder = TabletsCompanion Function({
   Value<int> pendingQuantity,
   Value<int> dosePerIntake,
   Value<int> lowStockThreshold,
+  Value<String?> purposeSummary,
+  Value<String?> usageInstructions,
+  Value<String?> infoSource,
 });
 
 final class $$TabletsTableReferences
@@ -1842,6 +2494,21 @@ class $$TabletsTableFilterComposer
 
   ColumnFilters<int> get lowStockThreshold => $composableBuilder(
     column: $table.lowStockThreshold,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get purposeSummary => $composableBuilder(
+    column: $table.purposeSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usageInstructions => $composableBuilder(
+    column: $table.usageInstructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get infoSource => $composableBuilder(
+    column: $table.infoSource,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1933,6 +2600,21 @@ class $$TabletsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get purposeSummary => $composableBuilder(
+    column: $table.purposeSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get usageInstructions => $composableBuilder(
+    column: $table.usageInstructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get infoSource => $composableBuilder(
+    column: $table.infoSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ParentsTableOrderingComposer get parentId {
     final $$ParentsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -1991,6 +2673,21 @@ class $$TabletsTableAnnotationComposer
 
   GeneratedColumn<int> get lowStockThreshold => $composableBuilder(
     column: $table.lowStockThreshold,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get purposeSummary => $composableBuilder(
+    column: $table.purposeSummary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get usageInstructions => $composableBuilder(
+    column: $table.usageInstructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get infoSource => $composableBuilder(
+    column: $table.infoSource,
     builder: (column) => column,
   );
 
@@ -2078,6 +2775,9 @@ class $$TabletsTableTableManager
                 Value<int> pendingQuantity = const Value.absent(),
                 Value<int> dosePerIntake = const Value.absent(),
                 Value<int> lowStockThreshold = const Value.absent(),
+                Value<String?> purposeSummary = const Value.absent(),
+                Value<String?> usageInstructions = const Value.absent(),
+                Value<String?> infoSource = const Value.absent(),
               }) => TabletsCompanion(
                 id: id,
                 parentId: parentId,
@@ -2086,6 +2786,9 @@ class $$TabletsTableTableManager
                 pendingQuantity: pendingQuantity,
                 dosePerIntake: dosePerIntake,
                 lowStockThreshold: lowStockThreshold,
+                purposeSummary: purposeSummary,
+                usageInstructions: usageInstructions,
+                infoSource: infoSource,
               ),
           createCompanionCallback:
               ({
@@ -2096,6 +2799,9 @@ class $$TabletsTableTableManager
                 Value<int> pendingQuantity = const Value.absent(),
                 Value<int> dosePerIntake = const Value.absent(),
                 Value<int> lowStockThreshold = const Value.absent(),
+                Value<String?> purposeSummary = const Value.absent(),
+                Value<String?> usageInstructions = const Value.absent(),
+                Value<String?> infoSource = const Value.absent(),
               }) => TabletsCompanion.insert(
                 id: id,
                 parentId: parentId,
@@ -2104,6 +2810,9 @@ class $$TabletsTableTableManager
                 pendingQuantity: pendingQuantity,
                 dosePerIntake: dosePerIntake,
                 lowStockThreshold: lowStockThreshold,
+                purposeSummary: purposeSummary,
+                usageInstructions: usageInstructions,
+                infoSource: infoSource,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -2886,6 +3595,265 @@ typedef $$DoseLogsTableProcessedTableManager =
       DoseLog,
       PrefetchHooks Function({bool scheduleId})
     >;
+typedef $$MedicineCacheTableCreateCompanionBuilder =
+    MedicineCacheCompanion Function({
+      required String cacheKey,
+      Value<String> genericName,
+      Value<String> brandName,
+      Value<String> purposeSummary,
+      Value<String> usageInstructions,
+      Value<String> infoSource,
+      required DateTime cachedAt,
+      Value<int> rowid,
+    });
+typedef $$MedicineCacheTableUpdateCompanionBuilder =
+    MedicineCacheCompanion Function({
+      Value<String> cacheKey,
+      Value<String> genericName,
+      Value<String> brandName,
+      Value<String> purposeSummary,
+      Value<String> usageInstructions,
+      Value<String> infoSource,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+
+class $$MedicineCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $MedicineCacheTable> {
+  $$MedicineCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get genericName => $composableBuilder(
+    column: $table.genericName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get brandName => $composableBuilder(
+    column: $table.brandName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get purposeSummary => $composableBuilder(
+    column: $table.purposeSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get usageInstructions => $composableBuilder(
+    column: $table.usageInstructions,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get infoSource => $composableBuilder(
+    column: $table.infoSource,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$MedicineCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $MedicineCacheTable> {
+  $$MedicineCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get cacheKey => $composableBuilder(
+    column: $table.cacheKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get genericName => $composableBuilder(
+    column: $table.genericName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get brandName => $composableBuilder(
+    column: $table.brandName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get purposeSummary => $composableBuilder(
+    column: $table.purposeSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get usageInstructions => $composableBuilder(
+    column: $table.usageInstructions,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get infoSource => $composableBuilder(
+    column: $table.infoSource,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$MedicineCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $MedicineCacheTable> {
+  $$MedicineCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get cacheKey =>
+      $composableBuilder(column: $table.cacheKey, builder: (column) => column);
+
+  GeneratedColumn<String> get genericName => $composableBuilder(
+    column: $table.genericName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get brandName =>
+      $composableBuilder(column: $table.brandName, builder: (column) => column);
+
+  GeneratedColumn<String> get purposeSummary => $composableBuilder(
+    column: $table.purposeSummary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get usageInstructions => $composableBuilder(
+    column: $table.usageInstructions,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get infoSource => $composableBuilder(
+    column: $table.infoSource,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+}
+
+class $$MedicineCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $MedicineCacheTable,
+          MedicineCacheData,
+          $$MedicineCacheTableFilterComposer,
+          $$MedicineCacheTableOrderingComposer,
+          $$MedicineCacheTableAnnotationComposer,
+          $$MedicineCacheTableCreateCompanionBuilder,
+          $$MedicineCacheTableUpdateCompanionBuilder,
+          (
+            MedicineCacheData,
+            BaseReferences<
+              _$AppDatabase,
+              $MedicineCacheTable,
+              MedicineCacheData
+            >,
+          ),
+          MedicineCacheData,
+          PrefetchHooks Function()
+        > {
+  $$MedicineCacheTableTableManager(_$AppDatabase db, $MedicineCacheTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MedicineCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MedicineCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MedicineCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> cacheKey = const Value.absent(),
+                Value<String> genericName = const Value.absent(),
+                Value<String> brandName = const Value.absent(),
+                Value<String> purposeSummary = const Value.absent(),
+                Value<String> usageInstructions = const Value.absent(),
+                Value<String> infoSource = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => MedicineCacheCompanion(
+                cacheKey: cacheKey,
+                genericName: genericName,
+                brandName: brandName,
+                purposeSummary: purposeSummary,
+                usageInstructions: usageInstructions,
+                infoSource: infoSource,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String cacheKey,
+                Value<String> genericName = const Value.absent(),
+                Value<String> brandName = const Value.absent(),
+                Value<String> purposeSummary = const Value.absent(),
+                Value<String> usageInstructions = const Value.absent(),
+                Value<String> infoSource = const Value.absent(),
+                required DateTime cachedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => MedicineCacheCompanion.insert(
+                cacheKey: cacheKey,
+                genericName: genericName,
+                brandName: brandName,
+                purposeSummary: purposeSummary,
+                usageInstructions: usageInstructions,
+                infoSource: infoSource,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$MedicineCacheTable, MedicineCacheData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $MedicineCacheTable,
+                    MedicineCacheData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$MedicineCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $MedicineCacheTable,
+      MedicineCacheData,
+      $$MedicineCacheTableFilterComposer,
+      $$MedicineCacheTableOrderingComposer,
+      $$MedicineCacheTableAnnotationComposer,
+      $$MedicineCacheTableCreateCompanionBuilder,
+      $$MedicineCacheTableUpdateCompanionBuilder,
+      (
+        MedicineCacheData,
+        BaseReferences<_$AppDatabase, $MedicineCacheTable, MedicineCacheData>,
+      ),
+      MedicineCacheData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2898,4 +3866,6 @@ class $AppDatabaseManager {
       $$DoseSchedulesTableTableManager(_db, _db.doseSchedules);
   $$DoseLogsTableTableManager get doseLogs =>
       $$DoseLogsTableTableManager(_db, _db.doseLogs);
+  $$MedicineCacheTableTableManager get medicineCache =>
+      $$MedicineCacheTableTableManager(_db, _db.medicineCache);
 }

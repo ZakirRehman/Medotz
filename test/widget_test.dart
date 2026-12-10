@@ -147,6 +147,7 @@ void main() {
       final textFields = find.byType(TextField);
       await tester.enterText(textFields.at(0), 'Atorvastatin 20mg');
       await tester.enterText(textFields.at(1), '1 tab at bedtime');
+      await tester.ensureVisible(find.text('Save Tablet'));
       await tester.tap(find.text('Save Tablet'));
       await tester.pumpAndSettle();
 
@@ -372,6 +373,75 @@ void main() {
 
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool('has_seen_onboarding'), isTrue);
+
+      await _disposeAppAndDb(tester, db);
+    },
+  );
+
+  testWidgets(
+    'AddEditTabletSheet exposes Scan QR / Barcode & Auto-Fill Info and MedicineInfoSheet opens on row tap',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'has_seen_onboarding': true,
+      });
+      final db = AppDatabase(NativeDatabase.memory());
+      final int momId = await db.upsertParent(
+        name: 'Mom',
+        relationLabel: 'Mother',
+      );
+      await db.createTabletWithSchedules(
+        parentId: momId,
+        tabletName: 'Metformin 500mg',
+        dosageNote: '1 tab after breakfast',
+        pendingQuantity: 12,
+        dosePerIntake: 1,
+        lowStockThreshold: 5,
+        timeSlots: const [(hour: 8, minute: 30)],
+        purposeSummary: 'Helps control blood sugar levels.',
+        usageInstructions: 'Take orally with morning meal.',
+        infoSource: 'OpenFDA Drug Label',
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const MedotzApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Tapping tablet title opens MedicineInfoSheet with cached info.
+      await tester.tap(find.text('Metformin 500mg'));
+      await tester.pumpAndSettle();
+
+      expect(find.text("Why It's Used"), findsOneWidget);
+      expect(
+        find.text('Helps control blood sugar levels.'),
+        findsOneWidget,
+      );
+      expect(find.text('When & How to Take'), findsOneWidget);
+      expect(
+        find.text('Take orally with morning meal.'),
+        findsOneWidget,
+      );
+      expect(find.text('OpenFDA Drug Label'), findsOneWidget);
+      expect(
+        find.text("General reference only — follow your doctor's prescription"),
+        findsOneWidget,
+      );
+
+      // Dismiss MedicineInfoSheet.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      // Open Add Tablet sheet and verify scanner + auto-fill + offline fields.
+      await tester.tap(find.text('Add Tablet'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Scan QR / Barcode'), findsOneWidget);
+      expect(find.text('Auto-Fill Info'), findsOneWidget);
+      expect(find.text("Why It's Used"), findsOneWidget);
+      expect(find.text('When & How to Take'), findsOneWidget);
 
       await _disposeAppAndDb(tester, db);
     },

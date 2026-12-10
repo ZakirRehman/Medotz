@@ -13,6 +13,7 @@ class TabletScheduleRow extends StatelessWidget {
     required this.onTapTime,
     required this.onTapRestock,
     this.isQuickEditMode = false,
+    this.onTapDetails,
     this.onAdjustStock,
     this.onTapExtraDose,
     this.onTapEdit,
@@ -24,6 +25,7 @@ class TabletScheduleRow extends StatelessWidget {
   final VoidCallback onTapTime;
   final VoidCallback onTapRestock;
   final bool isQuickEditMode;
+  final VoidCallback? onTapDetails;
   final ValueChanged<int>? onAdjustStock;
   final VoidCallback? onTapExtraDose;
   final VoidCallback? onTapEdit;
@@ -82,43 +84,47 @@ class TabletScheduleRow extends StatelessWidget {
                   ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        item.tablet.tabletName,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          height: 1.30,
-                          letterSpacing: -0.2,
-                          color: item.givenToday
-                              ? AppColors.inkMuted
-                              : AppColors.inkPrimary,
-                          decoration: item.givenToday
-                              ? TextDecoration.lineThrough
-                              : TextDecoration.none,
-                          decorationColor: AppColors.inkMuted,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTapDetails,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          item.tablet.tabletName,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            height: 1.30,
+                            letterSpacing: -0.2,
+                            color: item.givenToday
+                                ? AppColors.inkMuted
+                                : AppColors.inkPrimary,
+                            decoration: item.givenToday
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                            decorationColor: AppColors.inkMuted,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.tablet.dosageNote,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          height: 1.35,
-                          color: AppColors.inkSecondary,
+                        const SizedBox(height: 2),
+                        Text(
+                          item.tablet.dosageNote,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            height: 1.35,
+                            color: AppColors.inkSecondary,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      _StockStatusPill(
-                        quantity: item.tablet.pendingQuantity,
-                        tier: tier,
-                        palette: palette,
-                      ),
-                    ],
+                        const SizedBox(height: 6),
+                        _StockStatusPill(
+                          quantity: item.tablet.pendingQuantity,
+                          tier: tier,
+                          palette: palette,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),

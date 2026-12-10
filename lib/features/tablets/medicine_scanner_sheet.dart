@@ -42,6 +42,7 @@ class _MedicineScannerSheetState extends ConsumerState<MedicineScannerSheet> {
   late final MobileScannerController _controller;
   bool _isHandlingDetection = false;
   bool _isLookingUp = false;
+  bool _didPop = false;
 
   @override
   void initState() {
@@ -53,12 +54,30 @@ class _MedicineScannerSheetState extends ConsumerState<MedicineScannerSheet> {
 
   @override
   void dispose() {
-    unawaited(_controller.dispose());
+    try {
+      unawaited(_controller.dispose().catchError((Object _) {}));
+    } catch (_) {
+      // Ignore controller disposal errors on teardown.
+    }
     super.dispose();
   }
 
+  Future<void> _stopScannerSafely() async {
+    try {
+      await _controller.stop();
+    } catch (_) {
+      // Ignore stop errors if camera was never started or already stopped.
+    }
+  }
+
+  void _popOnce(MedicineScanResult result) {
+    if (!mounted || _didPop) return;
+    _didPop = true;
+    Navigator.of(context).pop(result);
+  }
+
   Future<void> _onDetect(BarcodeCapture capture) async {
-    if (_isHandlingDetection) return;
+    if (_isHandlingDetection || _didPop) return;
 
     String? rawValue;
     for (final Barcode barcode in capture.barcodes) {
@@ -72,21 +91,13 @@ class _MedicineScannerSheetState extends ConsumerState<MedicineScannerSheet> {
 
     _isHandlingDetection = true;
     HapticFeedback.mediumImpact();
-    try {
-      await _controller.pause();
-    } catch (_) {
-      // Ignore pause errors if controller is already stopping.
-    }
+    await _stopScannerSafely();
 
     // 1. Try direct structured QR JSON payload first.
     final MedicineInfoResult? qrResult =
         MedicineInfoService.tryParseQrJson(rawValue);
     if (qrResult != null) {
-      if (mounted) {
-        Navigator.of(context).pop(
-          MedicineScanResult(rawCode: rawValue, info: qrResult),
-        );
-      }
+      _popOnce(MedicineScanResult(rawCode: rawValue, info: qrResult));
       return;
     }
 
@@ -101,10 +112,7 @@ class _MedicineScannerSheetState extends ConsumerState<MedicineScannerSheet> {
         ? await service.fetchByBarcode(rawValue)
         : await service.fetchByName(rawValue);
 
-    if (!mounted) return;
-    Navigator.of(context).pop(
-      MedicineScanResult(rawCode: rawValue, info: resolved),
-    );
+    _popOnce(MedicineScanResult(rawCode: rawValue, info: resolved));
   }
 
   static bool _looksLikeBarcode(String value) {

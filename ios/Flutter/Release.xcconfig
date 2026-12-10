@@ -1,3 +1,2 @@
 #include "Generated.xcconfig"
 ENABLE_DEBUG_DYLIB=NO
-FLUTTER_BUILD_MODE=release

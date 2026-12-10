@@ -42,6 +42,9 @@ void main() {
         dosePerIntake: 1,
         lowStockThreshold: 5,
         timeSlots: const [(hour: 8, minute: 30), (hour: 20, minute: 30)],
+        purposeSummary: 'Helps manage blood sugar levels.',
+        usageInstructions: 'Take orally with morning and evening meals.',
+        infoSource: 'OpenFDA Drug Label',
       );
       final int t2 = await sourceDb.createTabletWithSchedules(
         parentId: momId,
@@ -94,10 +97,14 @@ void main() {
 
       final List<Tablet> tablets = await restoredDb.select(restoredDb.tablets).get();
       expect(tablets.length, 3);
+      final Tablet restoredT1 = tablets.firstWhere((t) => t.id == t1);
+      expect(restoredT1.pendingQuantity, 14);
+      expect(restoredT1.purposeSummary, 'Helps manage blood sugar levels.');
       expect(
-        tablets.firstWhere((t) => t.id == t1).pendingQuantity,
-        14,
+        restoredT1.usageInstructions,
+        'Take orally with morning and evening meals.',
       );
+      expect(restoredT1.infoSource, 'OpenFDA Drug Label');
       expect(
         tablets.firstWhere((t) => t.id == t2).lowStockThreshold,
         4,

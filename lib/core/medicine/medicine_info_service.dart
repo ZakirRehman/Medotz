@@ -41,6 +41,747 @@ class MedicineInfoResult {
   final ({int hour, int minute})? suggestedTime;
 }
 
+/// Bundled offline medicine reference entry for instant zero-network auto-fill.
+class BundledMedicineEntry {
+  const BundledMedicineEntry({
+    required this.displayName,
+    this.genericName,
+    this.brandName,
+    required this.purposeSummary,
+    required this.usageInstructions,
+  });
+
+  final String displayName;
+  final String? genericName;
+  final String? brandName;
+  final String purposeSummary;
+  final String usageInstructions;
+
+  MedicineInfoResult toResult() {
+    return MedicineInfoResult(
+      displayName: displayName,
+      genericName: genericName,
+      brandName: brandName,
+      purposeSummary: purposeSummary,
+      usageInstructions: usageInstructions,
+      infoSource: 'Offline Dictionary',
+    );
+  }
+}
+
+const BundledMedicineEntry _kMetformin = BundledMedicineEntry(
+  displayName: 'Metformin',
+  genericName: 'Metformin Hydrochloride',
+  brandName: 'Glucophage',
+  purposeSummary: 'Helps lower and control blood sugar in type 2 diabetes.',
+  usageInstructions:
+      'Take with or right after meals with water to reduce stomach upset.',
+);
+
+const BundledMedicineEntry _kSitagliptin = BundledMedicineEntry(
+  displayName: 'Sitagliptin',
+  genericName: 'Sitagliptin',
+  brandName: 'Januvia',
+  purposeSummary: 'Helps regulate insulin and lower blood sugar in type 2 diabetes.',
+  usageInstructions: 'Take once daily with or without food at the same time each day.',
+);
+
+const BundledMedicineEntry _kEmpagliflozin = BundledMedicineEntry(
+  displayName: 'Empagliflozin',
+  genericName: 'Empagliflozin',
+  brandName: 'Jardiance',
+  purposeSummary:
+      'Lowers blood sugar and supports heart and kidney health in type 2 diabetes.',
+  usageInstructions:
+      'Take once daily in the morning with or without food; stay well hydrated.',
+);
+
+const BundledMedicineEntry _kGlimepiride = BundledMedicineEntry(
+  displayName: 'Glimepiride',
+  genericName: 'Glimepiride',
+  brandName: 'Amaryl',
+  purposeSummary: 'Stimulates insulin release to control blood sugar levels.',
+  usageInstructions:
+      'Take once daily with breakfast or the first main meal; watch for low blood sugar.',
+);
+
+const BundledMedicineEntry _kGliclazide = BundledMedicineEntry(
+  displayName: 'Gliclazide',
+  genericName: 'Gliclazide',
+  brandName: 'Diamicron',
+  purposeSummary: 'Helps lower blood glucose in adults with type 2 diabetes.',
+  usageInstructions: 'Take before or with breakfast; swallow modified-release tablets whole.',
+);
+
+const BundledMedicineEntry _kDapagliflozin = BundledMedicineEntry(
+  displayName: 'Dapagliflozin',
+  genericName: 'Dapagliflozin',
+  brandName: 'Forxiga',
+  purposeSummary: 'Helps control blood sugar and protects heart and kidney function.',
+  usageInstructions: 'Take once daily in the morning with or without food.',
+);
+
+const BundledMedicineEntry _kVildagliptin = BundledMedicineEntry(
+  displayName: 'Vildagliptin',
+  genericName: 'Vildagliptin',
+  brandName: 'Galvus',
+  purposeSummary: 'Improves blood sugar control in type 2 diabetes.',
+  usageInstructions: 'Take once or twice daily with or without meals as prescribed.',
+);
+
+const BundledMedicineEntry _kPioglitazone = BundledMedicineEntry(
+  displayName: 'Pioglitazone',
+  genericName: 'Pioglitazone',
+  purposeSummary: 'Improves insulin sensitivity to help manage type 2 diabetes.',
+  usageInstructions: 'Take once daily with or without food.',
+);
+
+const BundledMedicineEntry _kAmlodipine = BundledMedicineEntry(
+  displayName: 'Amlodipine',
+  genericName: 'Amlodipine Besylate',
+  brandName: 'Norvasc / Sofvasc',
+  purposeSummary: 'Lowers high blood pressure and helps prevent chest pain (angina).',
+  usageInstructions: 'Take once daily with or without food at a consistent time.',
+);
+
+const BundledMedicineEntry _kLosartan = BundledMedicineEntry(
+  displayName: 'Losartan',
+  genericName: 'Losartan Potassium',
+  brandName: 'Cozaar',
+  purposeSummary: 'Relaxes blood vessels to lower blood pressure and protect kidneys.',
+  usageInstructions: 'Take once or twice daily with or without food.',
+);
+
+const BundledMedicineEntry _kTelmisartan = BundledMedicineEntry(
+  displayName: 'Telmisartan',
+  genericName: 'Telmisartan',
+  brandName: 'Micardis',
+  purposeSummary: 'Lowers high blood pressure and reduces cardiovascular risk.',
+  usageInstructions: 'Take once daily with or without food.',
+);
+
+const BundledMedicineEntry _kValsartan = BundledMedicineEntry(
+  displayName: 'Valsartan',
+  genericName: 'Valsartan',
+  brandName: 'Diovan',
+  purposeSummary: 'Treats high blood pressure and supports heart function.',
+  usageInstructions: 'Take once or twice daily with or without meals.',
+);
+
+const BundledMedicineEntry _kLisinopril = BundledMedicineEntry(
+  displayName: 'Lisinopril',
+  genericName: 'Lisinopril',
+  brandName: 'Zestril',
+  purposeSummary: 'ACE inhibitor used to lower blood pressure and protect the heart.',
+  usageInstructions: 'Take once daily at the same time with or without food.',
+);
+
+const BundledMedicineEntry _kRamipril = BundledMedicineEntry(
+  displayName: 'Ramipril',
+  genericName: 'Ramipril',
+  brandName: 'Tritace',
+  purposeSummary: 'Controls high blood pressure and supports heart recovery.',
+  usageInstructions: 'Take once daily with water, with or without food.',
+);
+
+const BundledMedicineEntry _kEnalapril = BundledMedicineEntry(
+  displayName: 'Enalapril',
+  genericName: 'Enalapril Maleate',
+  purposeSummary: 'Lowers blood pressure and reduces strain on the heart.',
+  usageInstructions: 'Take once or twice daily with or without meals.',
+);
+
+const BundledMedicineEntry _kBisoprolol = BundledMedicineEntry(
+  displayName: 'Bisoprolol',
+  genericName: 'Bisoprolol Fumarate',
+  brandName: 'Concor',
+  purposeSummary: 'Slows heart rate and lowers blood pressure for heart protection.',
+  usageInstructions: 'Take once daily in the morning with or without food.',
+);
+
+const BundledMedicineEntry _kAtenolol = BundledMedicineEntry(
+  displayName: 'Atenolol',
+  genericName: 'Atenolol',
+  brandName: 'Tenormin',
+  purposeSummary: 'Beta-blocker used for high blood pressure and heart rhythm control.',
+  usageInstructions: 'Take once daily with water; do not stop suddenly without medical advice.',
+);
+
+const BundledMedicineEntry _kMetoprolol = BundledMedicineEntry(
+  displayName: 'Metoprolol',
+  genericName: 'Metoprolol Tartrate / Succinate',
+  brandName: 'Betaloc',
+  purposeSummary: 'Controls blood pressure, chest pain, and rapid heart rate.',
+  usageInstructions: 'Take with or immediately after a meal; do not crush extended-release tablets.',
+);
+
+const BundledMedicineEntry _kCarvedilol = BundledMedicineEntry(
+  displayName: 'Carvedilol',
+  genericName: 'Carvedilol',
+  brandName: 'Coreg',
+  purposeSummary: 'Treats high blood pressure and heart failure.',
+  usageInstructions: 'Take with food to slow absorption and reduce dizziness.',
+);
+
+const BundledMedicineEntry _kNebivolol = BundledMedicineEntry(
+  displayName: 'Nebivolol',
+  genericName: 'Nebivolol',
+  purposeSummary: 'Relaxes blood vessels and lowers high blood pressure.',
+  usageInstructions: 'Take once daily with or without food.',
+);
+
+const BundledMedicineEntry _kHctz = BundledMedicineEntry(
+  displayName: 'Hydrochlorothiazide',
+  genericName: 'Hydrochlorothiazide',
+  purposeSummary: 'Water pill (diuretic) that reduces fluid retention and blood pressure.',
+  usageInstructions: 'Take in the morning with food to avoid nighttime urination.',
+);
+
+const BundledMedicineEntry _kFurosemide = BundledMedicineEntry(
+  displayName: 'Furosemide',
+  genericName: 'Furosemide',
+  brandName: 'Lasix',
+  purposeSummary: 'Removes excess fluid and swelling caused by heart, kidney, or liver issues.',
+  usageInstructions: 'Take in the morning or early afternoon to avoid disturbing sleep.',
+);
+
+const BundledMedicineEntry _kSpironolactone = BundledMedicineEntry(
+  displayName: 'Spironolactone',
+  genericName: 'Spironolactone',
+  brandName: 'Aldactone',
+  purposeSummary: 'Potassium-sparing diuretic for blood pressure and fluid balance.',
+  usageInstructions: 'Take once daily with food or milk to reduce stomach irritation.',
+);
+
+const BundledMedicineEntry _kAtorvastatin = BundledMedicineEntry(
+  displayName: 'Atorvastatin',
+  genericName: 'Atorvastatin Calcium',
+  brandName: 'Lipitor',
+  purposeSummary: 'Lowers LDL cholesterol and triglycerides to protect against heart disease.',
+  usageInstructions: 'Take once daily, commonly in the evening, with or without food.',
+);
+
+const BundledMedicineEntry _kRosuvastatin = BundledMedicineEntry(
+  displayName: 'Rosuvastatin',
+  genericName: 'Rosuvastatin Calcium',
+  brandName: 'Crestor',
+  purposeSummary: 'Lowers bad cholesterol and raises HDL to reduce cardiovascular risk.',
+  usageInstructions: 'Take once daily at any consistent time, with or without food.',
+);
+
+const BundledMedicineEntry _kSimvastatin = BundledMedicineEntry(
+  displayName: 'Simvastatin',
+  genericName: 'Simvastatin',
+  brandName: 'Zocor',
+  purposeSummary: 'Reduces blood cholesterol and lowers heart attack/stroke risk.',
+  usageInstructions: 'Take once daily in the evening; avoid grapefruit juice.',
+);
+
+const BundledMedicineEntry _kAspirin = BundledMedicineEntry(
+  displayName: 'Aspirin',
+  genericName: 'Acetylsalicylic Acid',
+  brandName: 'Loprin',
+  purposeSummary: 'Low-dose blood thinner for heart/stroke prevention, or pain/fever relief.',
+  usageInstructions: 'Take after meals with a full glass of water to protect the stomach.',
+);
+
+const BundledMedicineEntry _kClopidogrel = BundledMedicineEntry(
+  displayName: 'Clopidogrel',
+  genericName: 'Clopidogrel Bisulfate',
+  brandName: 'Plavix / Lowplat',
+  purposeSummary: 'Antiplatelet medicine that helps prevent blood clots and strokes.',
+  usageInstructions: 'Take once daily at the same time with or without food.',
+);
+
+const BundledMedicineEntry _kNitroglycerin = BundledMedicineEntry(
+  displayName: 'Nitroglycerin',
+  genericName: 'Glyceryl Trinitrate',
+  brandName: 'Angised',
+  purposeSummary: 'Quickly relieves or prevents angina (heart-related chest pain).',
+  usageInstructions: 'Dissolve under the tongue while seated when chest pain occurs.',
+);
+
+const BundledMedicineEntry _kOmeprazole = BundledMedicineEntry(
+  displayName: 'Omeprazole',
+  genericName: 'Omeprazole',
+  brandName: 'Risek',
+  purposeSummary: 'Reduces stomach acid for acid reflux, heartburn, and ulcers.',
+  usageInstructions: 'Take 30 to 60 minutes before breakfast on an empty stomach; swallow whole.',
+);
+
+const BundledMedicineEntry _kEsomeprazole = BundledMedicineEntry(
+  displayName: 'Esomeprazole',
+  genericName: 'Esomeprazole',
+  brandName: 'Nexum / Nexium',
+  purposeSummary: 'Controls excess stomach acid, GERD, and gastric irritation.',
+  usageInstructions: 'Take 30 to 60 minutes before a meal, preferably in the morning.',
+);
+
+const BundledMedicineEntry _kPantoprazole = BundledMedicineEntry(
+  displayName: 'Pantoprazole',
+  genericName: 'Pantoprazole',
+  brandName: 'Controloc',
+  purposeSummary: 'Reduces stomach acid to heal ulcers and relieve acid reflux.',
+  usageInstructions: 'Take 30 minutes before breakfast; swallow the tablet whole.',
+);
+
+const BundledMedicineEntry _kRabeprazole = BundledMedicineEntry(
+  displayName: 'Rabeprazole',
+  genericName: 'Rabeprazole Sodium',
+  purposeSummary: 'Suppresses stomach acid for GERD and ulcer protection.',
+  usageInstructions: 'Take once daily before breakfast without crushing or chewing.',
+);
+
+const BundledMedicineEntry _kFamotidine = BundledMedicineEntry(
+  displayName: 'Famotidine',
+  genericName: 'Famotidine',
+  brandName: 'Pepcid',
+  purposeSummary: 'H2 blocker that relieves heartburn, indigestion, and acid reflux.',
+  usageInstructions: 'Take before meals or at bedtime with water as directed.',
+);
+
+const BundledMedicineEntry _kDomperidone = BundledMedicineEntry(
+  displayName: 'Domperidone',
+  genericName: 'Domperidone',
+  brandName: 'Motilium',
+  purposeSummary: 'Relieves nausea, vomiting, bloating, and slow stomach emptying.',
+  usageInstructions: 'Take 15 to 30 minutes before meals.',
+);
+
+const BundledMedicineEntry _kOndansetron = BundledMedicineEntry(
+  displayName: 'Ondansetron',
+  genericName: 'Ondansetron',
+  brandName: 'Zofran',
+  purposeSummary: 'Prevents and treats nausea and vomiting.',
+  usageInstructions: 'Take with or without food as prescribed.',
+);
+
+const BundledMedicineEntry _kSucralfate = BundledMedicineEntry(
+  displayName: 'Sucralfate',
+  genericName: 'Sucralfate',
+  purposeSummary: 'Coats and protects stomach and duodenal ulcers from acid.',
+  usageInstructions: 'Take on an empty stomach 1 hour before meals.',
+);
+
+const BundledMedicineEntry _kParacetamol = BundledMedicineEntry(
+  displayName: 'Paracetamol',
+  genericName: 'Paracetamol (Acetaminophen)',
+  brandName: 'Panadol / Calpol',
+  purposeSummary: 'Relieves mild-to-moderate pain and reduces fever.',
+  usageInstructions:
+      'Take with water with or without food; leave at least 4–6 hours between doses.',
+);
+
+const BundledMedicineEntry _kIbuprofen = BundledMedicineEntry(
+  displayName: 'Ibuprofen',
+  genericName: 'Ibuprofen',
+  brandName: 'Brufen',
+  purposeSummary: 'Anti-inflammatory pain reliever for joint pain, swelling, and fever.',
+  usageInstructions: 'Always take with or after food or milk to protect the stomach.',
+);
+
+const BundledMedicineEntry _kDiclofenac = BundledMedicineEntry(
+  displayName: 'Diclofenac',
+  genericName: 'Diclofenac Sodium / Potassium',
+  brandName: 'Voltaren',
+  purposeSummary: 'NSAID used to reduce joint inflammation, arthritis pain, and swelling.',
+  usageInstructions: 'Take with or right after a meal; swallow enteric-coated tablets whole.',
+);
+
+const BundledMedicineEntry _kMefenamicAcid = BundledMedicineEntry(
+  displayName: 'Mefenamic Acid',
+  genericName: 'Mefenamic Acid',
+  brandName: 'Ponstan',
+  purposeSummary: 'Relieves mild-to-moderate pain, muscle aches, and cramps.',
+  usageInstructions: 'Take with or immediately after food.',
+);
+
+const BundledMedicineEntry _kNaproxen = BundledMedicineEntry(
+  displayName: 'Naproxen',
+  genericName: 'Naproxen Sodium',
+  brandName: 'Synflex',
+  purposeSummary: 'Long-acting anti-inflammatory pain reliever for arthritis and body pain.',
+  usageInstructions: 'Take with food or milk and plenty of water.',
+);
+
+const BundledMedicineEntry _kCelecoxib = BundledMedicineEntry(
+  displayName: 'Celecoxib',
+  genericName: 'Celecoxib',
+  brandName: 'Celebrex',
+  purposeSummary: 'Targeted anti-inflammatory medicine for arthritis and joint stiffness.',
+  usageInstructions: 'Take with or without food; take with a meal if stomach upset occurs.',
+);
+
+const BundledMedicineEntry _kCetirizine = BundledMedicineEntry(
+  displayName: 'Cetirizine',
+  genericName: 'Cetirizine Hydrochloride',
+  brandName: 'Rigix / Zyrtec',
+  purposeSummary: 'Relieves sneezing, runny nose, itching, and allergy symptoms.',
+  usageInstructions: 'Take once daily, preferably in the evening if mild drowsiness occurs.',
+);
+
+const BundledMedicineEntry _kLoratadine = BundledMedicineEntry(
+  displayName: 'Loratadine',
+  genericName: 'Loratadine',
+  brandName: 'Claritin',
+  purposeSummary: 'Non-drowsy antihistamine for seasonal allergies and hives.',
+  usageInstructions: 'Take once daily with or without food.',
+);
+
+const BundledMedicineEntry _kFexofenadine = BundledMedicineEntry(
+  displayName: 'Fexofenadine',
+  genericName: 'Fexofenadine Hydrochloride',
+  brandName: 'Telfast',
+  purposeSummary: 'Non-drowsy antihistamine for hay fever, sneezing, and skin allergies.',
+  usageInstructions: 'Take once daily with water; avoid fruit juices around dose time.',
+);
+
+const BundledMedicineEntry _kMontelukast = BundledMedicineEntry(
+  displayName: 'Montelukast',
+  genericName: 'Montelukast Sodium',
+  brandName: 'Singulair',
+  purposeSummary: 'Helps prevent asthma wheezing and relieves allergic rhinitis.',
+  usageInstructions: 'Take once daily in the evening with or without food.',
+);
+
+const BundledMedicineEntry _kLevocetirizine = BundledMedicineEntry(
+  displayName: 'Levocetirizine',
+  genericName: 'Levocetirizine',
+  brandName: 'Xyzal',
+  purposeSummary: 'Treats nasal allergies, watery eyes, and chronic hives.',
+  usageInstructions: 'Take once daily in the evening with or without food.',
+);
+
+const BundledMedicineEntry _kAzithromycin = BundledMedicineEntry(
+  displayName: 'Azithromycin',
+  genericName: 'Azithromycin',
+  brandName: 'Zithromax',
+  purposeSummary: 'Macrolide antibiotic for respiratory, ear, throat, and skin infections.',
+  usageInstructions: 'Take once daily at the same time; finish the full prescribed course.',
+);
+
+const BundledMedicineEntry _kAmoxicillin = BundledMedicineEntry(
+  displayName: 'Amoxicillin',
+  genericName: 'Amoxicillin / Co-Amoxiclav',
+  brandName: 'Augmentin',
+  purposeSummary: 'Broad-spectrum antibiotic for bacterial chest, sinus, and urinary infections.',
+  usageInstructions: 'Take at the start of a meal to reduce stomach upset; complete the course.',
+);
+
+const BundledMedicineEntry _kCiprofloxacin = BundledMedicineEntry(
+  displayName: 'Ciprofloxacin',
+  genericName: 'Ciprofloxacin',
+  brandName: 'Ciproxin',
+  purposeSummary: 'Antibiotic used for urinary tract and bacterial infections.',
+  usageInstructions:
+      'Take with water; avoid taking with dairy or calcium/iron supplements within 2 hours.',
+);
+
+const BundledMedicineEntry _kCefixime = BundledMedicineEntry(
+  displayName: 'Cefixime',
+  genericName: 'Cefixime',
+  brandName: 'Cefspan',
+  purposeSummary: 'Cephalosporin antibiotic for throat, chest, and urinary infections.',
+  usageInstructions: 'Take once or twice daily with or without food; finish the full course.',
+);
+
+const BundledMedicineEntry _kLevofloxacin = BundledMedicineEntry(
+  displayName: 'Levofloxacin',
+  genericName: 'Levofloxacin',
+  purposeSummary: 'Antibiotic for respiratory, sinus, and urinary tract infections.',
+  usageInstructions: 'Take once daily with a full glass of water; separate from antacids/iron.',
+);
+
+const BundledMedicineEntry _kDoxycycline = BundledMedicineEntry(
+  displayName: 'Doxycycline',
+  genericName: 'Doxycycline',
+  purposeSummary: 'Antibiotic for chest, skin, and respiratory tract infections.',
+  usageInstructions:
+      'Take with food and a full glass of water while sitting upright; stay upright 30 mins.',
+);
+
+const BundledMedicineEntry _kMetronidazole = BundledMedicineEntry(
+  displayName: 'Metronidazole',
+  genericName: 'Metronidazole',
+  brandName: 'Flagyl',
+  purposeSummary: 'Treats stomach, dental, and anaerobic bacterial or parasitic infections.',
+  usageInstructions: 'Take with or right after food; avoid alcohol during treatment.',
+);
+
+const BundledMedicineEntry _kLevothyroxine = BundledMedicineEntry(
+  displayName: 'Levothyroxine',
+  genericName: 'Levothyroxine Sodium',
+  brandName: 'Thyrax',
+  purposeSummary: 'Replaces thyroid hormone to treat an underactive thyroid (hypothyroidism).',
+  usageInstructions:
+      'Take on an empty stomach 30–60 minutes before breakfast; separate from calcium/iron by 4 hrs.',
+);
+
+const BundledMedicineEntry _kVitaminD3 = BundledMedicineEntry(
+  displayName: 'Vitamin D3',
+  genericName: 'Cholecalciferol',
+  brandName: 'SunnyD',
+  purposeSummary: 'Supports bone strength, calcium absorption, and immune health.',
+  usageInstructions: 'Take with your largest meal containing healthy fats for best absorption.',
+);
+
+const BundledMedicineEntry _kMecobalamin = BundledMedicineEntry(
+  displayName: 'Mecobalamin (Vitamin B12)',
+  genericName: 'Mecobalamin',
+  brandName: 'Methycobal',
+  purposeSummary: 'Supports nerve health, red blood cells, and reduces tingling/numbness.',
+  usageInstructions: 'Take once to three times daily with or after meals as advised.',
+);
+
+const BundledMedicineEntry _kFolicAcid = BundledMedicineEntry(
+  displayName: 'Folic Acid',
+  genericName: 'Folic Acid (Vitamin B9)',
+  purposeSummary: 'Supports red blood cell production and prevents folate deficiency.',
+  usageInstructions: 'Take once daily with or without food.',
+);
+
+const BundledMedicineEntry _kCalciumVitaminD = BundledMedicineEntry(
+  displayName: 'Calcium + Vitamin D',
+  genericName: 'Calcium Carbonate + Cholecalciferol',
+  purposeSummary: 'Strengthens bones and helps prevent osteoporosis.',
+  usageInstructions: 'Take with food for better absorption; separate from thyroid/iron doses.',
+);
+
+const BundledMedicineEntry _kIronSupplement = BundledMedicineEntry(
+  displayName: 'Iron Supplement',
+  genericName: 'Ferrous Sulfate / Fumarate',
+  purposeSummary: 'Treats iron-deficiency anemia and restores hemoglobin levels.',
+  usageInstructions:
+      'Take with water or vitamin C; take after food if stomach upset occurs and avoid tea/milk.',
+);
+
+const BundledMedicineEntry _kSalbutamol = BundledMedicineEntry(
+  displayName: 'Salbutamol',
+  genericName: 'Salbutamol Sulfate',
+  brandName: 'Ventolin',
+  purposeSummary: 'Relaxes airway muscles to ease wheezing and shortness of breath.',
+  usageInstructions: 'Use as directed for breathing relief or before triggers.',
+);
+
+const BundledMedicineEntry _kTamsulosin = BundledMedicineEntry(
+  displayName: 'Tamsulosin',
+  genericName: 'Tamsulosin Hydrochloride',
+  brandName: 'Flomax',
+  purposeSummary: 'Relaxes bladder and prostate muscles to improve urine flow.',
+  usageInstructions: 'Take once daily 30 minutes after the same meal each day; swallow whole.',
+);
+
+const BundledMedicineEntry _kAllopurinol = BundledMedicineEntry(
+  displayName: 'Allopurinol',
+  genericName: 'Allopurinol',
+  brandName: 'Zyloric',
+  purposeSummary: 'Lowers uric acid levels to prevent gout flares and kidney stones.',
+  usageInstructions: 'Take once daily after a meal with plenty of water.',
+);
+
+const BundledMedicineEntry _kGabapentin = BundledMedicineEntry(
+  displayName: 'Gabapentin',
+  genericName: 'Gabapentin',
+  brandName: 'Neurontin',
+  purposeSummary: 'Calms overactive nerve signals to relieve nerve pain.',
+  usageInstructions: 'Take evenly spaced doses with or without food.',
+);
+
+const BundledMedicineEntry _kPregabalin = BundledMedicineEntry(
+  displayName: 'Pregabalin',
+  genericName: 'Pregabalin',
+  brandName: 'Lyrica',
+  purposeSummary: 'Relieves nerve pain (neuropathy) and calms nerve signaling.',
+  usageInstructions: 'Take with or without food; bedtime dosing may help if sleepy.',
+);
+
+const BundledMedicineEntry _kPrednisolone = BundledMedicineEntry(
+  displayName: 'Prednisolone',
+  genericName: 'Prednisolone',
+  purposeSummary: 'Corticosteroid that reduces severe inflammation and allergic flare-ups.',
+  usageInstructions: 'Take in the morning with food to protect the stomach and sleep.',
+);
+
+const BundledMedicineEntry _kBetahistine = BundledMedicineEntry(
+  displayName: 'Betahistine',
+  genericName: 'Betahistine Dihydrochloride',
+  brandName: 'Serc',
+  purposeSummary: 'Improves inner-ear blood flow to relieve vertigo and dizziness.',
+  usageInstructions: 'Take with or after meals to minimize stomach discomfort.',
+);
+
+/// Built-in offline medicine dictionary (~60+ common drugs & regional brand aliases).
+const Map<String, BundledMedicineEntry> kBundledCommonMedicines =
+    <String, BundledMedicineEntry>{
+  // Diabetes
+  'metformin': _kMetformin,
+  'metformin hydrochloride': _kMetformin,
+  'glucophage': _kMetformin,
+  'sitagliptin': _kSitagliptin,
+  'januvia': _kSitagliptin,
+  'empagliflozin': _kEmpagliflozin,
+  'jardiance': _kEmpagliflozin,
+  'glimepiride': _kGlimepiride,
+  'amaryl': _kGlimepiride,
+  'gliclazide': _kGliclazide,
+  'diamicron': _kGliclazide,
+  'dapagliflozin': _kDapagliflozin,
+  'forxiga': _kDapagliflozin,
+  'vildagliptin': _kVildagliptin,
+  'galvus': _kVildagliptin,
+  'pioglitazone': _kPioglitazone,
+
+  // Blood Pressure & Heart
+  'amlodipine': _kAmlodipine,
+  'amlodipine besylate': _kAmlodipine,
+  'sofvasc': _kAmlodipine,
+  'norvasc': _kAmlodipine,
+  'losartan': _kLosartan,
+  'losartan potassium': _kLosartan,
+  'cozaar': _kLosartan,
+  'telmisartan': _kTelmisartan,
+  'micardis': _kTelmisartan,
+  'valsartan': _kValsartan,
+  'diovan': _kValsartan,
+  'lisinopril': _kLisinopril,
+  'zestril': _kLisinopril,
+  'ramipril': _kRamipril,
+  'tritace': _kRamipril,
+  'enalapril': _kEnalapril,
+  'bisoprolol': _kBisoprolol,
+  'concor': _kBisoprolol,
+  'atenolol': _kAtenolol,
+  'tenormin': _kAtenolol,
+  'metoprolol': _kMetoprolol,
+  'betaloc': _kMetoprolol,
+  'carvedilol': _kCarvedilol,
+  'coreg': _kCarvedilol,
+  'nebivolol': _kNebivolol,
+  'hydrochlorothiazide': _kHctz,
+  'hctz': _kHctz,
+  'furosemide': _kFurosemide,
+  'lasix': _kFurosemide,
+  'spironolactone': _kSpironolactone,
+  'aldactone': _kSpironolactone,
+  'atorvastatin': _kAtorvastatin,
+  'lipitor': _kAtorvastatin,
+  'rosuvastatin': _kRosuvastatin,
+  'crestor': _kRosuvastatin,
+  'simvastatin': _kSimvastatin,
+  'zocor': _kSimvastatin,
+  'aspirin': _kAspirin,
+  'loprin': _kAspirin,
+  'disprin': _kAspirin,
+  'clopidogrel': _kClopidogrel,
+  'plavix': _kClopidogrel,
+  'lowplat': _kClopidogrel,
+  'nitroglycerin': _kNitroglycerin,
+  'angised': _kNitroglycerin,
+
+  // Stomach & Acidity
+  'omeprazole': _kOmeprazole,
+  'risek': _kOmeprazole,
+  'losec': _kOmeprazole,
+  'esomeprazole': _kEsomeprazole,
+  'nexum': _kEsomeprazole,
+  'nexium': _kEsomeprazole,
+  'pantoprazole': _kPantoprazole,
+  'controloc': _kPantoprazole,
+  'rabeprazole': _kRabeprazole,
+  'famotidine': _kFamotidine,
+  'pepcid': _kFamotidine,
+  'domperidone': _kDomperidone,
+  'motilium': _kDomperidone,
+  'ondansetron': _kOndansetron,
+  'zofran': _kOndansetron,
+  'sucralfate': _kSucralfate,
+
+  // Pain, Fever & Allergy
+  'paracetamol': _kParacetamol,
+  'acetaminophen': _kParacetamol,
+  'panadol': _kParacetamol,
+  'calpol': _kParacetamol,
+  'tylenol': _kParacetamol,
+  'ibuprofen': _kIbuprofen,
+  'brufen': _kIbuprofen,
+  'advil': _kIbuprofen,
+  'diclofenac': _kDiclofenac,
+  'voltaren': _kDiclofenac,
+  'caflam': _kDiclofenac,
+  'mefenamic acid': _kMefenamicAcid,
+  'ponstan': _kMefenamicAcid,
+  'naproxen': _kNaproxen,
+  'synflex': _kNaproxen,
+  'celecoxib': _kCelecoxib,
+  'celebrex': _kCelecoxib,
+  'cetirizine': _kCetirizine,
+  'rigix': _kCetirizine,
+  'zyrtec': _kCetirizine,
+  'loratadine': _kLoratadine,
+  'claritin': _kLoratadine,
+  'fexofenadine': _kFexofenadine,
+  'telfast': _kFexofenadine,
+  'allegra': _kFexofenadine,
+  'montelukast': _kMontelukast,
+  'singulair': _kMontelukast,
+  'myteka': _kMontelukast,
+  'levocetirizine': _kLevocetirizine,
+  'xyzal': _kLevocetirizine,
+
+  // Antibiotics, Thyroid, Respiratory, Neuro & Supplements
+  'azithromycin': _kAzithromycin,
+  'zithromax': _kAzithromycin,
+  'azomax': _kAzithromycin,
+  'amoxicillin': _kAmoxicillin,
+  'co-amoxiclav': _kAmoxicillin,
+  'augmentin': _kAmoxicillin,
+  'amoxil': _kAmoxicillin,
+  'ciprofloxacin': _kCiprofloxacin,
+  'ciproxin': _kCiprofloxacin,
+  'cipro': _kCiprofloxacin,
+  'cefixime': _kCefixime,
+  'cefspan': _kCefixime,
+  'cefim': _kCefixime,
+  'levofloxacin': _kLevofloxacin,
+  'doxycycline': _kDoxycycline,
+  'metronidazole': _kMetronidazole,
+  'flagyl': _kMetronidazole,
+  'levothyroxine': _kLevothyroxine,
+  'thyrax': _kLevothyroxine,
+  'thyronorm': _kLevothyroxine,
+  'eltroxin': _kLevothyroxine,
+  'vitamin d3': _kVitaminD3,
+  'cholecalciferol': _kVitaminD3,
+  'sunnyd': _kVitaminD3,
+  'sunny d': _kVitaminD3,
+  'mecobalamin': _kMecobalamin,
+  'methylcobalamin': _kMecobalamin,
+  'vitamin b12': _kMecobalamin,
+  'methycobal': _kMecobalamin,
+  'folic acid': _kFolicAcid,
+  'folate': _kFolicAcid,
+  'calcium + vitamin d': _kCalciumVitaminD,
+  'calcium vitamin d': _kCalciumVitaminD,
+  'calcium': _kCalciumVitaminD,
+  'caltrate': _kCalciumVitaminD,
+  'cac 1000': _kCalciumVitaminD,
+  'iron': _kIronSupplement,
+  'ferrous sulfate': _kIronSupplement,
+  'salbutamol': _kSalbutamol,
+  'ventolin': _kSalbutamol,
+  'tamsulosin': _kTamsulosin,
+  'flomax': _kTamsulosin,
+  'allopurinol': _kAllopurinol,
+  'zyloric': _kAllopurinol,
+  'gabapentin': _kGabapentin,
+  'neurontin': _kGabapentin,
+  'pregabalin': _kPregabalin,
+  'lyrica': _kPregabalin,
+  'prednisolone': _kPrednisolone,
+  'betahistine': _kBetahistine,
+  'serc': _kBetahistine,
+};
+
 /// Offline-first OpenFDA drug label & NDC lookup service backed by SQLite v2.
 class MedicineInfoService {
   MedicineInfoService(
@@ -56,7 +797,8 @@ class MedicineInfoService {
   static const String _labelBaseUrl = 'https://api.fda.gov/drug/label.json';
   static const String _ndcBaseUrl = 'https://api.fda.gov/drug/ndc.json';
 
-  /// Looks up medicine info by brand or generic [name], checking cache first.
+  /// Looks up medicine info by brand or generic [name]:
+  /// 1) SQLite `MedicineCache` -> 2) Bundled `kBundledCommonMedicines` -> 3) OpenFDA.
   Future<MedicineInfoResult?> fetchByName(String name) async {
     final String rawClean = name.trim();
     if (rawClean.isEmpty) return null;
@@ -65,6 +807,11 @@ class MedicineInfoService {
     final MedicineCacheData? cached = await _readCache('name:$normalizedKey');
     if (cached != null) {
       return _fromCacheRow(cached, fallbackName: rawClean);
+    }
+
+    final BundledMedicineEntry? bundled = lookupBundledMedicine(rawClean);
+    if (bundled != null) {
+      return bundled.toResult();
     }
 
     final List<String> searchTerms = _buildNameSearchTerms(rawClean);
@@ -87,15 +834,39 @@ class MedicineInfoService {
     return null;
   }
 
+  /// Resolves [rawQuery] against [kBundledCommonMedicines] completely offline.
+  static BundledMedicineEntry? lookupBundledMedicine(String rawQuery) {
+    final String lowered = _normalizeNameKey(rawQuery);
+    if (lowered.isEmpty) return null;
+
+    final BundledMedicineEntry? exact = kBundledCommonMedicines[lowered];
+    if (exact != null) return exact;
+
+    final String stripped = _stripStrengthAndFormTokens(lowered);
+    if (stripped.isNotEmpty) {
+      final BundledMedicineEntry? byStripped = kBundledCommonMedicines[stripped];
+      if (byStripped != null) return byStripped;
+
+      final List<String> tokens = stripped.split(' ');
+      if (tokens.length > 1) {
+        for (int len = tokens.length - 1; len >= 1; len--) {
+          final String prefix = tokens.sublist(0, len).join(' ');
+          final BundledMedicineEntry? byPrefix = kBundledCommonMedicines[prefix];
+          if (byPrefix != null) return byPrefix;
+        }
+      }
+    }
+
+    return null;
+  }
+
   /// Looks up medicine info by UPC/EAN/NDC [rawBarcode], checking cache first.
   Future<MedicineInfoResult?> fetchByBarcode(String rawBarcode) async {
     final String trimmed = rawBarcode.trim();
     if (trimmed.isEmpty) return null;
 
-    final String digitsOnly = trimmed.replaceAll(RegExp(r'\D'), '');
-    final String cacheId =
-        digitsOnly.isNotEmpty ? digitsOnly : trimmed.toLowerCase();
-    final MedicineCacheData? cached = await _readCache('barcode:$cacheId');
+    final String cacheKey = _barcodeCacheKey(trimmed);
+    final MedicineCacheData? cached = await _readCache(cacheKey);
     if (cached != null) {
       return _fromCacheRow(cached, fallbackName: trimmed);
     }
@@ -110,7 +881,7 @@ class MedicineInfoService {
       final MedicineInfoResult? ndcInfo = _parseNdcResponse(ndcJson);
       if (ndcInfo != null) {
         final MedicineInfoResult enriched = await _enrichWithLabel(ndcInfo);
-        await _writeCache('barcode:$cacheId', enriched);
+        await _writeCache(cacheKey, enriched);
         return enriched;
       }
 
@@ -126,12 +897,46 @@ class MedicineInfoService {
         infoSource: 'OpenFDA NDC Label',
       );
       if (labelInfo != null) {
-        await _writeCache('barcode:$cacheId', labelInfo);
+        await _writeCache(cacheKey, labelInfo);
         return labelInfo;
       }
     }
 
     return null;
+  }
+
+  /// Links a locally scanned [rawBarcode] to [tabletName] & guidance offline.
+  Future<void> cacheCustomBarcode({
+    required String rawBarcode,
+    required String tabletName,
+    String? dosageNote,
+    String? purposeSummary,
+    String? usageInstructions,
+  }) async {
+    final String cleanBarcode = rawBarcode.trim();
+    final String cleanName = tabletName.trim();
+    if (cleanBarcode.isEmpty || cleanName.isEmpty) return;
+
+    final String cacheKey = _barcodeCacheKey(cleanBarcode);
+    await _db.into(_db.medicineCache).insertOnConflictUpdate(
+          MedicineCacheCompanion.insert(
+            cacheKey: cacheKey,
+            genericName: const Value(''),
+            brandName: Value(cleanName),
+            purposeSummary: Value((purposeSummary ?? '').trim()),
+            usageInstructions: Value((usageInstructions ?? '').trim()),
+            infoSource: const Value('Saved Barcode'),
+            cachedAt: DateTime.now(),
+          ),
+        );
+  }
+
+  static String _barcodeCacheKey(String rawBarcode) {
+    final String trimmed = rawBarcode.trim();
+    final String digitsOnly = trimmed.replaceAll(RegExp(r'\D'), '');
+    final String cacheId =
+        digitsOnly.isNotEmpty ? digitsOnly : trimmed.toLowerCase();
+    return 'barcode:$cacheId';
   }
 
   /// Parses a prescription/strip QR JSON payload when present, else returns null.
@@ -469,15 +1274,30 @@ class MedicineInfoService {
     return name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   }
 
-  static List<String> _buildNameSearchTerms(String raw) {
-    final String clean = raw.trim().replaceAll('"', '');
-    final String stripped = clean
+  static String _stripStrengthAndFormTokens(String normalizedLower) {
+    return normalizedLower
         .replaceAll(
-          RegExp(r'\b\d+(\.\d+)?\s*(mg|mcg|g|ml|iu|%)\b', caseSensitive: false),
+          RegExp(
+            r'\b\d+(\.\d+)?\s*(mg|mcg|ug|g|ml|iu|%|cc)\b',
+            caseSensitive: false,
+          ),
           '',
         )
+        .replaceAll(
+          RegExp(
+            r'\b(tab|tabs|tablet|tablets|cap|caps|capsule|capsules|sr|xr|er|cr|mr|ds|forte|plus|extra|oral|syrup|drops)\b',
+            caseSensitive: false,
+          ),
+          '',
+        )
+        .replaceAll(RegExp(r'[,/]+'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
+  }
+
+  static List<String> _buildNameSearchTerms(String raw) {
+    final String clean = raw.trim().replaceAll('"', '');
+    final String stripped = _stripStrengthAndFormTokens(clean);
 
     return <String>{
       if (clean.isNotEmpty) clean,

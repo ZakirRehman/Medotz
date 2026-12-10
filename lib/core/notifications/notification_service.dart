@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -70,6 +71,114 @@ class NotificationService {
 
   AppDatabase? _db;
   bool _timezonesInitialized = false;
+  bool _timezoneResolved = false;
+  bool _isBackgroundIsolate = false;
+
+  /// Ensures timezone tables are loaded and `tz.local` is resolved to the
+  /// device's IANA location (never silently stuck on UTC when offset != 0).
+  Future<tz.Location> ensureLocalTimezone({
+    Future<String> Function()? getTimezoneIdentifier,
+    Duration? deviceOffset,
+  }) async {
+    if (!_timezonesInitialized) {
+      tz_data.initializeTimeZones();
+      _timezonesInitialized = true;
+    }
+
+    final Duration localOffset = deviceOffset ?? DateTime.now().timeZoneOffset;
+
+    if (_timezoneResolved &&
+        getTimezoneIdentifier == null &&
+        deviceOffset == null &&
+        (tz.local.name != 'UTC' || localOffset == Duration.zero)) {
+      return tz.local;
+    }
+
+    try {
+      String? tzName;
+      if (getTimezoneIdentifier != null) {
+        tzName = await getTimezoneIdentifier();
+      } else if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
+        final TimezoneInfo tzInfo = await FlutterTimezone.getLocalTimezone()
+            .timeout(const Duration(seconds: 2));
+        tzName = tzInfo.identifier;
+      }
+      if (tzName != null &&
+          tzName.trim().isNotEmpty &&
+          (tzName.trim() != 'UTC' || localOffset == Duration.zero)) {
+        final tz.Location location = tz.getLocation(tzName.trim());
+        tz.setLocalLocation(location);
+        _timezoneResolved = true;
+        return location;
+      }
+    } catch (error, stackTrace) {
+      AppLogger.recordError(
+        error,
+        stackTrace,
+        context: 'timezone_init',
+      );
+    }
+
+    final tz.Location fallback = _resolveOffsetFallbackLocation(localOffset);
+    tz.setLocalLocation(fallback);
+    _timezoneResolved = true;
+    return fallback;
+  }
+
+  tz.Location _resolveOffsetFallbackLocation(Duration offset) {
+    if (offset == const Duration(hours: 5)) {
+      return tz.getLocation('Asia/Karachi');
+    }
+
+    tz.Location? matched;
+    for (final tz.Location location in tz.timeZoneDatabase.locations.values) {
+      if (location.name == 'UTC' && offset != Duration.zero) continue;
+      if (location.currentTimeZone.offset == offset) {
+        if (!location.name.startsWith('Etc/')) {
+          return location;
+        }
+        matched ??= location;
+      }
+    }
+    return matched ?? tz.getLocation('Asia/Karachi');
+  }
+
+  /// Explicitly requests Android & iOS notification permissions safely.
+  Future<void> requestPermissions() async {
+    if (Platform.isAndroid) {
+      try {
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin>()
+            ?.requestNotificationsPermission();
+      } catch (error, stackTrace) {
+        AppLogger.recordError(
+          error,
+          stackTrace,
+          context: 'android_notification_permission',
+        );
+      }
+    }
+
+    if (Platform.isIOS) {
+      try {
+        await _plugin
+            .resolvePlatformSpecificImplementation<
+                IOSFlutterLocalNotificationsPlugin>()
+            ?.requestPermissions(
+              alert: true,
+              badge: true,
+              sound: true,
+            );
+      } catch (error, stackTrace) {
+        AppLogger.recordError(
+          error,
+          stackTrace,
+          context: 'ios_notification_permission',
+        );
+      }
+    }
+  }
 
   /// Initializes timezone tables, platform channels, and notification listeners.
   Future<void> initialize({
@@ -77,22 +186,9 @@ class NotificationService {
     bool bindListeners = true,
   }) async {
     _db = db;
+    _isBackgroundIsolate = !bindListeners;
 
-    if (!_timezonesInitialized) {
-      tz_data.initializeTimeZones();
-      try {
-        final TimezoneInfo tzInfo = await FlutterTimezone.getLocalTimezone();
-        tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
-      } catch (error, stackTrace) {
-        AppLogger.recordError(
-          error,
-          stackTrace,
-          context: 'timezone_init',
-        );
-        tz.setLocalLocation(tz.UTC);
-      }
-      _timezonesInitialized = true;
-    }
+    await ensureLocalTimezone();
 
     const AndroidInitializationSettings androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -138,18 +234,7 @@ class NotificationService {
     }
 
     if (bindListeners) {
-      try {
-        await _plugin
-            .resolvePlatformSpecificImplementation<
-                AndroidFlutterLocalNotificationsPlugin>()
-            ?.requestNotificationsPermission();
-      } catch (error, stackTrace) {
-        AppLogger.recordError(
-          error,
-          stackTrace,
-          context: 'notification_permission',
-        );
-      }
+      await requestPermissions();
     }
   }
 
@@ -185,6 +270,9 @@ class NotificationService {
   }
 
   Future<AndroidScheduleMode> _resolveAndroidScheduleMode() async {
+    if (!Platform.isAndroid) {
+      return AndroidScheduleMode.inexactAllowWhileIdle;
+    }
     try {
       final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
           _plugin.resolvePlatformSpecificImplementation<
@@ -204,13 +292,21 @@ class NotificationService {
     }
   }
 
-  tz.TZDateTime _nextInstanceOfTime(int hour, int minute) {
+  /// Computes the next wall-clock [tz.TZDateTime] instance for [hour]:[minute].
+  tz.TZDateTime nextInstanceOfTime(
+    int hour,
+    int minute, {
+    tz.TZDateTime? nowOverride,
+  }) {
     if (!_timezonesInitialized) {
       tz_data.initializeTimeZones();
-      tz.setLocalLocation(tz.UTC);
+      tz.setLocalLocation(
+        _resolveOffsetFallbackLocation(DateTime.now().timeZoneOffset),
+      );
       _timezonesInitialized = true;
+      _timezoneResolved = true;
     }
-    final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
+    final tz.TZDateTime now = nowOverride ?? tz.TZDateTime.now(tz.local);
     tz.TZDateTime scheduled = tz.TZDateTime(
       tz.local,
       now.year,
@@ -233,6 +329,11 @@ class NotificationService {
     required int hour,
     required int minute,
   }) async {
+    await ensureLocalTimezone();
+    if (!_isBackgroundIsolate) {
+      await requestPermissions();
+    }
+
     final String payload = jsonEncode(<String, Object?>{
       'scheduleId': scheduleId,
       'parentName': parentName,
@@ -240,7 +341,7 @@ class NotificationService {
     });
 
     final AndroidScheduleMode scheduleMode = await _resolveAndroidScheduleMode();
-    final tz.TZDateTime scheduledDate = _nextInstanceOfTime(hour, minute);
+    final tz.TZDateTime scheduledDate = nextInstanceOfTime(hour, minute);
 
     const NotificationDetails details = NotificationDetails(
       android: AndroidNotificationDetails(
@@ -263,6 +364,9 @@ class NotificationService {
         presentAlert: true,
         presentBadge: true,
         presentSound: true,
+        presentBanner: true,
+        presentList: true,
+        interruptionLevel: InterruptionLevel.timeSensitive,
       ),
     );
 
@@ -330,6 +434,9 @@ class NotificationService {
             presentAlert: true,
             presentBadge: true,
             presentSound: true,
+            presentBanner: true,
+            presentList: true,
+            interruptionLevel: InterruptionLevel.timeSensitive,
           ),
         );
         try {
@@ -348,6 +455,7 @@ class NotificationService {
         }
 
       case StockTier.lowStock:
+        await ensureLocalTimezone();
         final AndroidScheduleMode scheduleMode =
             await _resolveAndroidScheduleMode();
         const NotificationDetails lowDetails = NotificationDetails(
@@ -360,7 +468,11 @@ class NotificationService {
           ),
           iOS: DarwinNotificationDetails(
             presentAlert: true,
+            presentBadge: true,
             presentSound: true,
+            presentBanner: true,
+            presentList: true,
+            interruptionLevel: InterruptionLevel.timeSensitive,
           ),
         );
         try {
@@ -368,7 +480,7 @@ class NotificationService {
             id: refillId,
             title: '$parentName • ${tablet.tabletName} running low',
             body: '${tablet.pendingQuantity} left — Plan a refill soon.',
-            scheduledDate: _nextInstanceOfTime(9, 0),
+            scheduledDate: nextInstanceOfTime(9, 0),
             notificationDetails: lowDetails,
             androidScheduleMode: scheduleMode,
           );

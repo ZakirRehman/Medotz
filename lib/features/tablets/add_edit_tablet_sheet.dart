@@ -53,6 +53,7 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
   late int _lowStockThreshold;
   late List<({int hour, int minute})> _timeSlots;
   String? _infoSource;
+  String? _lastScannedBarcode;
   bool _hasEditedSlots = false;
   bool _isLookingUpInfo = false;
   bool _isSaving = false;
@@ -125,6 +126,7 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
     setState(() {
       _errorText = null;
       if (info != null) {
+        _lastScannedBarcode = null;
         if (info.displayName.isNotEmpty) {
           _nameController.text = info.displayName;
         }
@@ -150,11 +152,13 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
             : 'Auto-filled from ${info.infoSource}.';
       } else {
         final String raw = result.rawCode.trim();
+        _lastScannedBarcode = raw.isEmpty ? null : raw;
         if (raw.isNotEmpty && !RegExp(r'^[\d-]+$').hasMatch(raw)) {
           _nameController.text = raw;
         }
-        _lookupFeedback =
-            'Scanned "$raw" — no offline or OpenFDA match. Enter details below.';
+        _lookupFeedback = _lastScannedBarcode != null
+            ? 'Scanned "$_lastScannedBarcode" — enter tablet name below to auto-fill & link this barcode.'
+            : 'No barcode detected. Enter tablet details below.';
       }
     });
   }
@@ -378,6 +382,16 @@ class _AddEditTabletSheetState extends ConsumerState<AddEditTabletSheet> {
 
     for (final DoseSchedule removed in removedSchedules) {
       await NotificationService.instance.cancelSchedule(removed.id);
+    }
+
+    if (_lastScannedBarcode != null && name.isNotEmpty) {
+      await ref.read(medicineInfoServiceProvider).cacheCustomBarcode(
+            rawBarcode: _lastScannedBarcode!,
+            tabletName: name,
+            dosageNote: dosageNote,
+            purposeSummary: purposeSummary,
+            usageInstructions: usageInstructions,
+          );
     }
 
     final Tablet? savedTablet = await db.getTabletById(savedTabletId);

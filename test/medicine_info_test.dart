@@ -7,6 +7,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medots/core/database/app_database.dart';
 import 'package:medots/core/medicine/medicine_info_service.dart';
+import 'package:medots/core/notifications/notification_service.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 void main() {
   late AppDatabase db;
@@ -19,7 +21,131 @@ void main() {
     await db.close();
   });
 
-  test('fetchByName parses OpenFDA label and caches result in SQLite v2',
+  test(
+      'fetchByName resolves bundled offline dictionary with zero network calls',
+      () async {
+    int networkCalls = 0;
+    final MedicineInfoService offlineService = MedicineInfoService(
+      db,
+      httpGet: (Uri uri, Duration timeout) async {
+        networkCalls++;
+        throw const SocketException('Offline');
+      },
+    );
+
+    final MedicineInfoResult? metformin =
+        await offlineService.fetchByName('Metformin 500mg tab');
+    expect(metformin, isNotNull);
+    expect(metformin!.displayName, 'Metformin');
+    expect(metformin.infoSource, 'Offline Dictionary');
+    expect(metformin.purposeSummary, contains('blood sugar'));
+    expect(metformin.usageInstructions, contains('meals'));
+
+    final MedicineInfoResult? sofvasc =
+        await offlineService.fetchByName('Sofvasc 5mg');
+    expect(sofvasc, isNotNull);
+    expect(sofvasc!.displayName, 'Amlodipine');
+    expect(sofvasc.infoSource, 'Offline Dictionary');
+
+    final MedicineInfoResult? risek =
+        await offlineService.fetchByName('Risek 40mg cap');
+    expect(risek, isNotNull);
+    expect(risek!.displayName, 'Omeprazole');
+    expect(risek.infoSource, 'Offline Dictionary');
+
+    final MedicineInfoResult? panadol =
+        await offlineService.fetchByName('Panadol Extra 500mg');
+    expect(panadol, isNotNull);
+    expect(panadol!.displayName, 'Paracetamol');
+    expect(panadol.infoSource, 'Offline Dictionary');
+
+    final MedicineInfoResult? vitaminD3 =
+        await offlineService.fetchByName('Vitamin D3 5000 IU');
+    expect(vitaminD3, isNotNull);
+    expect(vitaminD3!.displayName, 'Vitamin D3');
+    expect(vitaminD3.infoSource, 'Offline Dictionary');
+
+    final MedicineInfoResult? methycobal =
+        await offlineService.fetchByName('Methycobal 500mcg');
+    expect(methycobal, isNotNull);
+    expect(methycobal!.displayName, 'Mecobalamin (Vitamin B12)');
+    expect(methycobal.infoSource, 'Offline Dictionary');
+
+    final MedicineInfoResult? calciumVitD =
+        await offlineService.fetchByName('Calcium + Vitamin D 500mg');
+    expect(calciumVitD, isNotNull);
+    expect(calciumVitD!.displayName, 'Calcium + Vitamin D');
+    expect(calciumVitD.infoSource, 'Offline Dictionary');
+
+    final MedicineInfoResult? augmentin =
+        await offlineService.fetchByName('Augmentin 625mg');
+    expect(augmentin, isNotNull);
+    expect(augmentin!.displayName, 'Amoxicillin');
+    expect(augmentin.infoSource, 'Offline Dictionary');
+
+    expect(networkCalls, 0);
+  });
+
+  test(
+      'cacheCustomBarcode links unknown local barcode for instant offline re-scan',
+      () async {
+    int networkCalls = 0;
+    final MedicineInfoService offlineService = MedicineInfoService(
+      db,
+      httpGet: (Uri uri, Duration timeout) async {
+        networkCalls++;
+        throw const SocketException('Offline');
+      },
+    );
+
+    // Unknown local/regional barcode initially returns null when offline.
+    expect(await offlineService.fetchByBarcode('95505701'), isNull);
+
+    // After looking up or entering tablet details and saving, link the barcode.
+    final MedicineInfoResult? risekInfo =
+        await offlineService.fetchByName('Risek');
+    expect(risekInfo, isNotNull);
+
+    await offlineService.cacheCustomBarcode(
+      rawBarcode: '95505701',
+      tabletName: 'Risek 40mg',
+      dosageNote: '1 cap before breakfast',
+      purposeSummary: risekInfo!.purposeSummary,
+      usageInstructions: risekInfo.usageInstructions,
+    );
+
+    // Re-scanning the same local barcode resolves offline with Saved Barcode.
+    final MedicineInfoResult? linked =
+        await offlineService.fetchByBarcode('95505701');
+    expect(linked, isNotNull);
+    expect(linked!.displayName, 'Risek 40mg');
+    expect(linked.purposeSummary, risekInfo.purposeSummary);
+    expect(linked.usageInstructions, risekInfo.usageInstructions);
+    expect(linked.infoSource, 'Saved Barcode');
+    expect(linked.fromCache, isTrue);
+    expect(networkCalls, 0);
+  });
+
+  test(
+      'NotificationService schedules daily reminders in local timezone rather than UTC',
+      () async {
+    final tz.Location resolved =
+        await NotificationService.instance.ensureLocalTimezone(
+      getTimezoneIdentifier: () async => 'Asia/Karachi',
+      deviceOffset: const Duration(hours: 5),
+    );
+    expect(resolved.name, 'Asia/Karachi');
+    expect(tz.local.name, 'Asia/Karachi');
+    expect(tz.local.name, isNot('UTC'));
+
+    final tz.TZDateTime now = tz.TZDateTime(tz.local, 2026, 12, 10, 8, 0);
+    final tz.TZDateTime scheduled = NotificationService.instance
+        .nextInstanceOfTime(8, 30, nowOverride: now);
+    expect(scheduled.location.name, 'Asia/Karachi');
+    expect((scheduled.hour, scheduled.minute), (8, 30));
+  });
+
+  test('fetchByName falls back to OpenFDA for unbundled drugs and caches in SQLite v2',
       () async {
     int networkCalls = 0;
     final MedicineInfoService service = MedicineInfoService(
@@ -29,21 +155,21 @@ void main() {
         expect(timeout, const Duration(seconds: 4));
         expect(uri.host, 'api.fda.gov');
         final String searchQuery = uri.queryParameters['search'] ?? '';
-        if (searchQuery.contains('"Metformin"')) {
+        if (searchQuery.contains('"Ezetimibe"')) {
           return (
             statusCode: 200,
             body: jsonEncode(<String, Object?>{
               'results': [
                 {
                   'openfda': {
-                    'brand_name': ['GLUCOPHAGE'],
-                    'generic_name': ['METFORMIN HYDROCHLORIDE'],
+                    'brand_name': ['ZETIA'],
+                    'generic_name': ['EZETIMIBE'],
                   },
                   'indications_and_usage': [
-                    '1 INDICATIONS AND USAGE Metformin is indicated as an adjunct to diet and exercise to improve glycemic control in adults with type 2 diabetes mellitus.',
+                    '1 INDICATIONS AND USAGE Ezetimibe is indicated to reduce elevated LDL cholesterol in adults.',
                   ],
                   'dosage_and_administration': [
-                    '2 DOSAGE AND ADMINISTRATION Take orally with meals to reduce gastrointestinal side effects.',
+                    '2 DOSAGE AND ADMINISTRATION Take 10 mg orally once daily with or without food.',
                   ],
                 },
               ],
@@ -55,13 +181,13 @@ void main() {
     );
 
     final MedicineInfoResult? first = await service.fetchByName(
-      'Metformin 500mg',
+      'Ezetimibe 10mg',
     );
     expect(first, isNotNull);
-    expect(first!.displayName, 'Glucophage');
-    expect(first.genericName, 'Metformin Hydrochloride');
-    expect(first.purposeSummary, contains('glycemic control'));
-    expect(first.usageInstructions, contains('Take orally with meals'));
+    expect(first!.displayName, 'Zetia');
+    expect(first.genericName, 'Ezetimibe');
+    expect(first.purposeSummary, contains('LDL cholesterol'));
+    expect(first.usageInstructions, contains('Take 10 mg orally once daily'));
     expect(first.infoSource, 'OpenFDA Drug Label');
     expect(first.fromCache, isFalse);
     expect(networkCalls, 2);
@@ -74,12 +200,12 @@ void main() {
       },
     );
     final MedicineInfoResult? cached =
-        await offlineService.fetchByName('  metformin   500mg ');
+        await offlineService.fetchByName('  ezetimibe   10mg ');
     expect(cached, isNotNull);
     expect(cached!.fromCache, isTrue);
-    expect(cached.displayName, 'Glucophage');
-    expect(cached.purposeSummary, contains('glycemic control'));
-    expect(cached.usageInstructions, contains('Take orally with meals'));
+    expect(cached.displayName, 'Zetia');
+    expect(cached.purposeSummary, contains('LDL cholesterol'));
+    expect(cached.usageInstructions, contains('Take 10 mg orally once daily'));
   });
 
   test('formatNdcCandidates normalizes UPC-A, EAN-13, 10/11-digit & hyphenated NDCs',
@@ -179,7 +305,7 @@ void main() {
     expect(cached.displayName, 'Norvasc');
   });
 
-  test('offline timeout and network failure return null without crashing',
+  test('offline timeout and network failure return null without crashing for unbundled drugs',
       () async {
     final MedicineInfoService timeoutService = MedicineInfoService(
       db,
@@ -187,7 +313,7 @@ void main() {
         throw TimeoutException('4s timeout');
       },
     );
-    expect(await timeoutService.fetchByName('Atorvastatin'), isNull);
+    expect(await timeoutService.fetchByName('UnbundledCompoundX'), isNull);
     expect(await timeoutService.fetchByBarcode('300693150837'), isNull);
 
     final MedicineInfoService socketService = MedicineInfoService(
@@ -196,7 +322,7 @@ void main() {
         throw const SocketException('No internet');
       },
     );
-    expect(await socketService.fetchByName('Lisinopril'), isNull);
+    expect(await socketService.fetchByName('UnbundledCompoundY'), isNull);
   });
 
   test('tryParseQrJson extracts structured prescription QR payloads', () {
